@@ -1,0 +1,12 @@
+[data-section="tech-club"] {
+  --bg: #071710;
+  --bg-elevated: #0b201b;
+  --text: #e0ffec;
+  --text-muted: #8dcda4;
+  --accent: #65fa88;
+  --accent-contrast: #001707;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 0px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: monospace;
+}

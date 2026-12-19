@@ -1,0 +1,12 @@
+[data-section="feed"] {
+  --bg: #f4f7ef;
+  --bg-elevated: #ffffff;
+  --text: #173f35;
+  --text-muted: #47655b;
+  --accent: #095944;
+  --accent-contrast: #ffffff;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: Georgia, serif;
+}

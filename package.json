@@ -1,0 +1,35 @@
+{
+  "scripts": {
+    "check:invariants": "node scripts/check-invariants.mjs",
+    "check:invariants:selftest": "node scripts/check-invariants.selftest.mjs",
+    "smoke": "node scripts/smoke-future-session.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.base.json && pnpm --filter web exec tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node prisma/workflow.mjs test",
+    "dev": "node prisma/workflow.mjs dev",
+    "build": "pnpm --filter web build && pnpm --filter realtime build",
+    "test:e2e": "node prisma/workflow.mjs test:e2e",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "pnpm seed",
+    "setup": "node prisma/workflow.mjs setup",
+    "seed": "node prisma/workflow.mjs seed",
+    "prisma": "node prisma/workflow.mjs prisma",
+    "test:unit": "node prisma/workflow.mjs unit"
+  },
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "devDependencies": {
+    "@next/eslint-plugin-next": "15.5.31",
+    "@playwright/test": "^1.55",
+    "@prisma/client": "^6.19",
+    "@types/node": "^20",
+    "argon2": "^0.44.0",
+    "eslint": "^9",
+    "prettier": "^3",
+    "prisma": "^6.19",
+    "socket.io-client": "^4",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8"
+  }
+}

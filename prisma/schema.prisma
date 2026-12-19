@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  MAINTAINER
+  COLLEGE_REP
+  MODERATOR
+  ADMIN
+}
+
+model College {
+  id          String @id @default(cuid())
+  name        String
+  emailDomain String @unique
+  users       User[]
+}
+
+model User {
+  id              String          @id @default(cuid())
+  collegeId       String
+  college         College         @relation(fields: [collegeId], references: [id])
+  email           String
+  passwordHash    String
+  ver             Int             @default(0)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime        @default(now())
+  roles           UserRole[]
+  profile         StudentProfile?
+
+  @@unique([collegeId, email])
+}
+
+model UserRole {
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  role   Role   @default(STUDENT)
+
+  @@id([userId, role])
+}
+
+model StudentProfile {
+  userId        String  @id
+  user          User    @relation(fields: [userId], references: [id])
+  fullName      String
+  branch        String
+  admissionYear Int
+  division      String @db.VarChar(4)
+  bio           String?
+  avatarUrl     String?
+}

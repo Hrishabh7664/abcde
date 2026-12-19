@@ -1,0 +1,12 @@
+[data-section="corner"] {
+  --bg: #d9ac78;
+  --bg-elevated: #fff3cf;
+  --text: #372014;
+  --text-muted: #54311e;
+  --accent: #862719;
+  --accent-contrast: #ffffff;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: Georgia, serif;
+}

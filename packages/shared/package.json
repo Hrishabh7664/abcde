@@ -1,0 +1,10 @@
+{
+  "name": "@campus/shared",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "zod": "^3.25",
+    "jose": "^6"
+  }
+}

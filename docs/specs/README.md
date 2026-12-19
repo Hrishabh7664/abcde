@@ -1,0 +1,20 @@
+# Spec register
+
+| # | Spec | Status |
+---|---|---
+001 | [Auth and shell](001-auth-and-shell.md) | APPROVED
+002 | Feed | DRAFT
+003 | Communities | DRAFT
+004 | Confessions | DRAFT
+005 | College Corner | DRAFT
+006 | Tech Club | DRAFT
+007 | Leaderboards | DRAFT
+008 | Gaming lobby | DRAFT
+009 | Games and competition | DRAFT
+010 | Personal | DRAFT
+011 | Discovery | DRAFT
+012 | Moderation and audit | DRAFT
+013 | Badges and flair propagation | DRAFT
+
+Use the [template](_TEMPLATE.md) at the start of each phase. Only specs listed
+in the [active plan](000-build-all.md) qualify for the AGENTS.md promotion exception.

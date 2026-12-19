@@ -1,0 +1,12 @@
+[data-section="gaming"] {
+  --bg: #080c22;
+  --bg-elevated: #151938;
+  --text: #edfaff;
+  --text-muted: #93cce0;
+  --accent: #64fadd;
+  --accent-contrast: #081528;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: system-ui;
+}

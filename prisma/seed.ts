@@ -1,0 +1,88 @@
+import { PrismaClient } from "@prisma/client";
+import argon2 from "argon2";
+import {
+  currentAcademicYearStart,
+  parsedCollegeEmail,
+  defaultDomain,
+  signupSchema,
+} from "../packages/shared/src/auth";
+async function seed() {
+  const url = new URL(process.env.DATABASE_URL ?? "");
+  if (
+    process.env.NODE_ENV === "production" ||
+    url.searchParams.get("schema") !== "campushub_dev" ||
+    (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+      !url.hostname.endsWith(".neon.tech"))
+  )
+    throw Error("Only dedicated development schemas may be seeded");
+  const emailDomain = process.env.ALLOWED_EMAIL_DOMAIN ?? defaultDomain;
+  const entries = await Promise.all(
+    (["ADMIN", "MAINTAINER", "COLLEGE_REP"] as const).map(async (role) => {
+      const email =
+        process.env[role + "_EMAIL"] ||
+        "local." +
+          role.toLowerCase().replace("_", "") +
+          "_it_" +
+          currentAcademicYearStart() +
+          "@" +
+          emailDomain;
+      const parsed = parsedCollegeEmail.parse(email);
+      const input = signupSchema.parse({
+        email,
+        password: process.env[role + "_PASSWORD"],
+        fullName: "Local " + role,
+        branch: parsed.branch,
+        admissionYear: parsed.admissionYear,
+        division: "A",
+      });
+      const { password, email: address, ...profile } = input;
+      return {
+        email: address,
+        role,
+        profile,
+        passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
+      };
+    }),
+  );
+  if (new Set(entries.map((e) => e.email)).size !== entries.length)
+    throw Error("Use distinct synthetic accounts");
+  const db = new PrismaClient();
+  try {
+    await db.$transaction(async (tx) => {
+      const college = await tx.college.upsert({
+        where: { emailDomain },
+        create: { emailDomain, name: "TSDCEM" },
+        update: {},
+      });
+      for (const { email, profile, passwordHash, role } of entries) {
+        const collegeId = college.id;
+        const existing = await tx.user.findUnique({
+          where: { collegeId_email: { collegeId, email } },
+          include: { roles: true },
+        });
+        if (existing) {
+          if (!existing.roles.some((item) => item.role === role))
+            throw Error("Refusing to elevate existing user");
+          continue;
+        }
+        await tx.user.create({
+          data: {
+            email,
+            passwordHash,
+            collegeId,
+            profile: { create: profile },
+            roles: { create: [{ role: "STUDENT" }, { role }] },
+          },
+        });
+      }
+    });
+  } finally {
+    await db.$disconnect();
+  }
+}
+seed().catch(() => {
+  console.error(
+    "Local seed failed. Check local database and three distinct fixture credentials.",
+  );
+  process.exitCode = 1;
+});

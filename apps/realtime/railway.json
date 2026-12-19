@@ -1,0 +1,19 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "watchPatterns": [
+      "/apps/realtime/**",
+      "/packages/shared/**",
+      "/packages/game-engine/**",
+      "/pnpm-lock.yaml",
+      "/pnpm-workspace.yaml",
+      "/package.json",
+      "/tsconfig.base.json"
+    ],
+    "buildCommand": "pnpm --filter realtime build"
+  },
+  "deploy": {
+    "startCommand": "pnpm --filter realtime start",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

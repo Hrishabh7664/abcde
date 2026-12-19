@@ -1,0 +1,2 @@
+division String @db.VarChar(4)
+contact String @default("someone@example.test")

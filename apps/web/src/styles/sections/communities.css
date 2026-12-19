@@ -1,0 +1,12 @@
+[data-section="communities"] {
+  --bg: #fff1df;
+  --bg-elevated: #fff9ef;
+  --text: #562515;
+  --text-muted: #764535;
+  --accent: #ac3913;
+  --accent-contrast: #ffffff;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: Georgia, serif;
+}

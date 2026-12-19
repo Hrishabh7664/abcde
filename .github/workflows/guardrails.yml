@@ -1,0 +1,38 @@
+name: guardrails
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ephemeral-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ephemeral-ci@localhost:5432/postgres?schema=campushub_dev
+      TEST_DATABASE_URL: postgresql://postgres:ephemeral-ci@localhost:5432/postgres?schema=campushub_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: pnpm exec prisma migrate deploy
+      - run: DATABASE_URL="$TEST_DATABASE_URL" pnpm exec prisma migrate deploy
+      - run: pnpm check:invariants:selftest
+      - run: pnpm check:invariants
+      - run: pnpm smoke
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test

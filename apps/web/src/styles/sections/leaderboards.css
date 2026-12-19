@@ -1,0 +1,12 @@
+[data-section="leaderboards"] {
+  --bg: #191938;
+  --bg-elevated: #25254d;
+  --text: #fff9ea;
+  --text-muted: #e3d4b9;
+  --accent: #ffd473;
+  --accent-contrast: #261817;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: Georgia, serif;
+}

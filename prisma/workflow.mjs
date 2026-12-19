@@ -1,0 +1,137 @@
+import { spawnSync } from "node:child_process";
+import { parseEnv } from "node:util";
+import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+const [command, ...args] = process.argv.slice(2);
+const env = process.env;
+const secret = () => randomBytes(36).toString("hex");
+function load(file) {
+  if (!existsSync(file)) return;
+  for (const [key, value] of Object.entries(
+    parseEnv(readFileSync(file, "utf8")),
+  )) {
+    if (!env[key] && value) env[key] = value;
+  }
+}
+function run(argv, database = env.DATABASE_URL) {
+  const result = spawnSync(process.execPath, [env.npm_execpath, ...argv], {
+    env: { ...env, DATABASE_URL: database },
+    stdio: "inherit",
+  });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+if (command === "unit") {
+  run(["exec", "tsx", "apps/web/tests/run.ts", "--unit", ...args]);
+  process.exit(0);
+}
+load(".env.local");
+if (
+  command === "setup" ||
+  command === "dev" ||
+  command === "seed" ||
+  command === "prisma"
+) {
+  if (env.NODE_ENV === "production" || env.RAILWAY_ENVIRONMENT)
+    throw Error("Local workflow only");
+}
+function validated(key, schema) {
+  let url;
+  try {
+    url = new URL(env[key]);
+  } catch {
+    throw Error("Set " + key + " in .env.local");
+  }
+  if (
+    !["postgresql:", "postgres:"].includes(url.protocol) ||
+    url.password === "CHANGE_ME" ||
+    url.searchParams.getAll("schema").length !== 1 ||
+    url.searchParams.get("schema") !== schema
+  ) {
+    throw Error(
+      key + " must use a dedicated PostgreSQL URL with schema=" + schema,
+    );
+  }
+  return url;
+}
+const test = command === "test" || command === "test:e2e";
+const browser = command === "dev" && env.CAMPUS_E2E === "true";
+if (browser) {
+  if (!env.TEST_DATABASE_URL || env.TEST_DATABASE_URL !== env.DATABASE_URL)
+    throw Error("Invalid browser database");
+  validated("DATABASE_URL", "campushub_test");
+}
+if (!test && !browser) validated("DATABASE_URL", "campushub_dev");
+if (test || command === "setup")
+  validated("TEST_DATABASE_URL", "campushub_test");
+const generated = ".env.campus";
+if (command !== "prisma") delete env.SHADOW_DATABASE_URL;
+if (command === "setup") {
+  if (!existsSync(generated)) {
+    const keys = [
+      "JWT_ACCESS_SECRET",
+      "JWT_REFRESH_SECRET",
+      "INTERNAL_SERVICE_TOKEN",
+      "ADMIN_PASSWORD",
+      "MAINTAINER_PASSWORD",
+      "COLLEGE_REP_PASSWORD",
+    ];
+    writeFileSync(
+      generated,
+      keys.map((k) => k + "=" + secret()).join("\n") + "\n",
+      { mode: 0o600, flag: "wx" },
+    );
+  }
+  run(["install", "--frozen-lockfile"]);
+  run(["exec", "prisma", "generate"]);
+  for (const db of [env.DATABASE_URL, env.TEST_DATABASE_URL])
+    run(["exec", "prisma", "migrate", "deploy"], db);
+  run(["seed"]);
+  process.exit(0);
+}
+if (test) {
+  env.DATABASE_URL = env.TEST_DATABASE_URL;
+  for (const key of [
+    "JWT_ACCESS_SECRET",
+    "JWT_REFRESH_SECRET",
+    "INTERNAL_SERVICE_TOKEN",
+  ])
+    env[key] = secret();
+} else if (command === "seed" || command === "dev") load(generated);
+if (command !== "seed") {
+  for (const role of ["ADMIN", "MAINTAINER", "COLLEGE_REP"]) {
+    delete env[role + "_PASSWORD"];
+    delete env[role + "_EMAIL"];
+  }
+}
+if (command === "dev") delete env.TEST_DATABASE_URL;
+switch (command) {
+  case "dev": {
+    const port = env.PORT ?? "3000";
+    env.WEB_URL ??= "http://localhost:" + port;
+    run(["--parallel", "--filter", "web", "--filter", "realtime", "dev"]);
+    break;
+  }
+  case "seed":
+    run(["exec", "tsx", "prisma/seed.ts"]);
+    break;
+  case "prisma":
+    run(["exec", "prisma", ...args]);
+    break;
+  case "test":
+    run(["check:invariants:selftest"]);
+    run(["exec", "tsx", "apps/web/tests/run.ts", ...args]);
+    break;
+  case "test:e2e":
+    run(["exec", "tsx", "prisma/browser.ts"]);
+    run([
+      "exec",
+      "playwright",
+      "test",
+      "-c",
+      "apps/web/playwright.config.ts",
+      ...args,
+    ]);
+    break;
+  default:
+    throw Error("Unknown workflow");
+}

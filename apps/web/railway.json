@@ -1,0 +1,24 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "watchPatterns": [
+      "/apps/web/**",
+      "/packages/shared/**",
+      "/packages/game-engine/**",
+      "/pnpm-lock.yaml",
+      "/pnpm-workspace.yaml",
+      "/package.json",
+      "/tsconfig.base.json",
+      "/prisma/**",
+      "/eslint.config.mjs"
+    ],
+    "buildCommand": "pnpm exec prisma generate && pnpm --filter web build"
+  },
+  "deploy": {
+    "preDeployCommand": [
+      "pnpm exec prisma migrate deploy"
+    ],
+    "startCommand": "pnpm --filter web start",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

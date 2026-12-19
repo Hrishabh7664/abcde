@@ -1,0 +1,12 @@
+[data-section="confessions"] {
+  --bg: #22143a;
+  --bg-elevated: #342050;
+  --text: #f7f0ff;
+  --text-muted: #cfb4ef;
+  --accent: #c695ff;
+  --accent-contrast: #210e38;
+  --border: color-mix(in srgb, var(--text) 25%, transparent);
+  --radius: 14px;
+  --shadow: 0 12px 36px #0001;
+  --font-display: Georgia, serif;
+}

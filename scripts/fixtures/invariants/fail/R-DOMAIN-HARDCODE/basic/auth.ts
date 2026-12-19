@@ -1,0 +1,1 @@
+const suffix = '@example.test';
