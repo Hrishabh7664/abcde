@@ -10,3 +10,112 @@
   --shadow: 0 12px 36px #0001;
   --font-display: system-ui;
 }
+[data-section="gaming"] .game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.game-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.game-symbol {
+  font-size: 3rem;
+  color: var(--accent);
+}
+.gaming-actions,
+.member-row,
+.room-row {
+  flex-wrap: wrap;
+}
+.room-row > div {
+  flex: 1;
+}
+.room-row small {
+  display: block;
+}
+.game-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.gaming-lobby dialog {
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: min(420px, 90vw);
+}
+.gaming-lobby dialog::backdrop {
+  background: #0009;
+}
+.gaming-lobby dialog form,
+.gaming-lobby dialog label {
+  display: grid;
+  gap: 12px;
+}
+.room-code {
+  font-family: monospace;
+  letter-spacing: 0.2em;
+  font-size: 1.5rem;
+}
+.chess-area {
+  display: grid;
+  gap: 12px;
+  max-width: 600px;
+  width: 100%;
+  margin-inline: auto;
+}
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border: 2px solid var(--border);
+}
+.chess-board button {
+  aspect-ratio: 1;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #627b88;
+  color: #112235;
+}
+.chess-board button[data-light="true"] {
+  background: #dce9e9;
+}
+.chess-board button:disabled {
+  opacity: 1;
+}
+.chess-board button[data-selected="true"],
+.chess-board button[data-last="true"] {
+  box-shadow: inset 0 0 0 3px #c39c25;
+}
+.chess-board button[data-target="true"] {
+  box-shadow: inset 0 0 0 4px #23a58e;
+}
+.chess-board button span {
+  font-size: clamp(1.5rem, 6vw, 3rem);
+  line-height: 1;
+}
+.chess-board button span[data-piece="white"] {
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+.chess-board button small {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  font-size: 9px;
+  color: #152633;
+}
+.result-card {
+  text-align: center;
+}

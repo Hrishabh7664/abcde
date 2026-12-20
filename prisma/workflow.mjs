@@ -83,7 +83,10 @@ if (suite && !env.TEST_DATABASE_URL) {
     process.exit(0);
   }
 }
-const test = suite || command === "test:e2e";
+const test =
+  suite ||
+  command === "test:e2e" ||
+  (command === "leaderboards" && args.includes("--test"));
 const browser = command === "dev" && env.CAMPUS_E2E === "true";
 if (browser) {
   if (!env.TEST_DATABASE_URL || env.TEST_DATABASE_URL !== env.DATABASE_URL)

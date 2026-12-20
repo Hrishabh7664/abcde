@@ -53,7 +53,7 @@ Test: `tests/integration/S6.test.ts` — Race duplicate inserts and count one ro
 
 ## S7 — Accept results only from realtime at a service-token internal endpoint.
 Enforced: Internal route authentication.  
-Test: `tests/integration/S7.test.ts` — Reject browser submissions and accept authenticated terminal results.
+Test: `apps/web/tests/gaming.integration.test.ts` — Reject missing and wrong service tokens, reject invalid and duplicate completion, and verify persisted participants and stats. `apps/web/tests/browser/gaming.spec.ts` exercises server-authoritative play.
 
 ## S8 — Require MAINTAINER for each Tech Club mutation.
 Enforced: Server service guard.  

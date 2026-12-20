@@ -62,16 +62,19 @@ TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). Colle
 - HelpfulMark(userId, commentId, createdAt) composite primary key, cascade on user or comment deletion. Marks inherit post visibility. Self-marks forbidden.
 - LeaderboardSnapshot(id, collegeId, board, userId, value Decimal(10,4), rank, verified, computedAt), unique (board,userId), indexed by (collegeId,board,rank). Current top 50 per board, replaced in one transaction. Academic branches and years have distinct keys.
 - AuditLog gains optional targetType and reason. Job award audit targetId encodes the composite UserBadge key. Lifetime awards use empty periodKey, are additive, and exclude self-reported academic eligibility.
-- Gaming board stays empty until GameStat is available. Community scoring excludes anonymous and deleted content.
+- Gaming board derives from GameStat wins. Community scoring excludes anonymous and deleted content.
+
+## Phase 8a-S1 Gaming
+- Game(id, key unique, name, minPlayers, maxPlayers, modes, available, comingSoon). Seed five games; chess alone is available.
+- GameRoom(id, collegeId, gameId, hostId, code?, visibility, capacity, status, settings, createdAt). Index by college/game/status/visibility/time; unique active private code.
+- RoomMember(roomId,userId,team?,ready,joinedAt,leftAt?) uses a composite PK. Active membership has null leftAt.
+- Match(id,roomId,gameId,competitionId?,status,winnerUserId?,winnerTeam?,startedAt,endedAt?,reason?). One active match per room. MatchParticipant(matchId,userId,team?,score,result?,stats) has composite PK. Pending results are null.
+- GameStat(userId,gameId,played,wins,losses,draws,highScore,updatedAt) uses composite PK. Completion updates match, participants, stats and room together. Draw scores persist as integer zero; engine scores remain 0.5.
+- Competition(id,collegeId,gameId,format,status,createdById,scope,createdAt), CompetitionMatch(id,competitionId,round,matchId?,nextMatchId?,slot) unique round/slot per competition; CompetitionPlacement(competitionId,userId,place) keyed by competition/user. Schema only until S2.
+- FriendRequest(id,fromUserId,toUserId,status,createdAt) unique directional pair; Friendship(userAId,userBId,createdAt) ordered composite PK. Scope accepted friends by college. See ADR-0025.
 
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain
 AnonymousAlias by threadKey and authorId.
-
-Entity | Proposed unique key
----|---
-RoomMember | roomId, userId
-Friendship | ordered pair of user IDs
-GameStat | userId, gameId
 
 Review [transaction and deletion rules](rules/data-integrity.md) before queries.

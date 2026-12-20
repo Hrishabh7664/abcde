@@ -10,15 +10,21 @@ import Card from "../features/feed/Card";
 import Corner from "../features/corner/Corner";
 import Thread from "../features/feed/Thread";
 import dynamic from "next/dynamic";
+const GamingLobby = dynamic(() => import("../features/gaming/Lobby"));
+const GamingRoom = dynamic(() => import("../features/gaming/RoomView"));
 const TechClub = dynamic(() => import("../features/tech-club/TechClub"));
 import Profile from "../features/profile/Profile";
 import Brand from "./Brand";
 export default function AppShell({
   path,
   children,
+  gamingUserId,
+  gamingSocketUrl,
 }: {
   path: string;
   children?: ReactNode;
+  gamingUserId?: string;
+  gamingSocketUrl?: string;
 }) {
   const [error, setError] = useState(false);
   const active = path.split("/")[1];
@@ -114,6 +120,18 @@ export default function AppShell({
           />
         )}
         {active === "feed" && <Feed />}
+        {active === "gaming" &&
+          (path.split("/").length === 4 && gamingUserId ? (
+            <GamingRoom
+              key={path}
+              roomId={path.split("/")[3]}
+              gameKey={path.split("/")[2]}
+              userId={gamingUserId}
+              socketUrl={gamingSocketUrl}
+            />
+          ) : (
+            <GamingLobby />
+          ))}
         {children}
       </main>
     </div>

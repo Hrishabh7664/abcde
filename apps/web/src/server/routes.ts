@@ -24,7 +24,11 @@ type Options<T> = {
 type Context = { params: Promise<{ id?: string }> };
 function checkInternal(req: NextRequest) {
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  const actual = Buffer.from(req.headers.get("authorization") ?? "");
+  const actual = Buffer.from(
+    req.headers.get("x-service-token")
+      ? "Bearer " + req.headers.get("x-service-token")
+      : (req.headers.get("authorization") ?? ""),
+  );
   const bearer = Buffer.from("Bearer " + expected);
   if (
     !expected ||

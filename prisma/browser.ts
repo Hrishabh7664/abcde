@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { seedGames } from "./games";
 import { seedBadges } from "./badges";
 import { seedLeaderboardFixtures } from "./leaderboard-fixtures";
 import argon2 from "argon2";
@@ -17,6 +18,7 @@ async function prepare() {
   const client = new PrismaClient({ datasourceUrl: url });
   try {
     await seedBadges(client);
+    await seedGames(client);
     const college = await client.college.upsert({
       where: { emailDomain: defaultDomain },
       create: { name: "Synthetic", emailDomain: defaultDomain },

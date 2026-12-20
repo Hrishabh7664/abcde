@@ -1,18 +1,30 @@
-# Pre-Phase-8 polish
+# Phase 8a-S1 gaming
 
 ## Done
+Gaming schema, seeds, chess engine, college-scoped rooms, realtime authority and match completion. Migration 202612200011_gaming. Competition and friendship storage prepared.
+
+## Next
+Phase 8a-S2 competition. S3 enables 2D Tanks; 8b adds continuous engines.
+
+## Blockers
+Single realtime instance until shared infrastructure is provisioned.
+
+## New facts
+ADR-0014 and ADR-0025 govern chess and room persistence. Disconnect grace is 30 seconds; restart abandons unfinished matches. Gaming rankings use persisted wins. Run pnpm job:leaderboards --test to refresh the isolated browser test database. Tests in packages/game-engine/src, apps/web/tests/gaming.integration.test.ts and browser/gaming.spec.ts.
+
+## Pre-Phase-8 polish
 Pre-Phase-8 fixes signup branch selection, generates readable random aliases,
 puts Profile first in navigation and adds opt-in secret names under ADR-0024.
 Migration 202612200010_secret_names preserves historical alias rows.
 Tests: apps/web/tests/branches.integration.test.ts, anonymous.integration.test.ts
-and browser/anonymous.spec.ts. Phase 8a remains next.
+and browser/anonymous.spec.ts.
 
 ## Phase 7B
 Phase 7B implements helpful marks, SQL-ranked snapshots, verified-only academic
 badge eligibility, community scoring, additive audited awards, admin recomputation
 and the server-rendered academic/community/gaming tabs. Migration 202612200009_leaderboards.
 Tests: apps/web/tests/leaderboards.integration.test.ts and browser/leaderboards.spec.ts.
-The gaming stub checks for GameStat; Phase 8 supplies authoritative results.
+The gaming board now uses S1's persisted game statistics.
 
 ## Phase 7A
 Phase 7A adds profile editing, verified academic imports, private self-reports,
@@ -92,14 +104,11 @@ inside a transaction on guild_test and roll back after each test.
 Playwright starts both watchers using the test schema on ports 3217 and 4217.
 It also verifies an authenticated Socket.IO handshake and ping through web.
 
-## Next
-Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Phase 8 gaming per the [plan](../../specs/000-build-all.md).
+## Operating guidance
+Run pnpm test:integration for isolated integration checks.
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
-
-## Blockers
-Both Guild database connections have been verified. Phase 8 requires Redis 7, a shared
-rate limiter and the Socket.IO Redis adapter before running multiple replicas.
+Both Guild database connections have been verified. Redis 7, a shared rate limiter
+and the Socket.IO adapter are required before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
 
@@ -107,7 +116,7 @@ require dashboard configuration before deployment.
 Product renamed to Guild per ADR-0021. Use @guild/*, gu_at and gu_rt and dedicated guild_dev and guild_test databases. Campus Elite stays unchanged. ADRs 0001–0019 remain historical. The developer handles the local folder and database switch.
 
 ## New facts
-- Run pnpm job:leaderboards to refresh development snapshots, or use the ADMIN recompute endpoint for one college. Lifetime badge grants use the existing empty period key. Latest verifiedAt wins for academic values. Gaming stays empty until Phase 8.
+- Run pnpm job:leaderboards to refresh development snapshots, or use the ADMIN recompute endpoint for one college. Lifetime badge grants use the existing empty period key. Latest verifiedAt wins for academic values. Gaming now uses Phase 8 GameStat.
 - Local setup seeds two college representatives. Official responses and status changes
   are separate operations. Only a moderator may reopen a resolved question.
 - The daily Corner snapshot refreshes on reads, keyed by college and UTC date.

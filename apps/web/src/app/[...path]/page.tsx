@@ -17,9 +17,18 @@ export default async function Page({
   ))
     notFound();
   const jar = await cookies();
-  const user = await authorize(jar.get("gu_at")?.value ?? "").catch(
-    () => null,
-  );
+  const user = await authorize(jar.get("gu_at")?.value ?? "").catch(() => null);
   if (!user) redirect("/login");
-  return <AppShell path={"/" + path.join("/")} />;
+  return (
+    <AppShell
+      path={"/" + path.join("/")}
+      gamingUserId={user.current.sub}
+      gamingSocketUrl={
+        process.env.REALTIME_PUBLIC_URL ||
+        (process.env.NODE_ENV !== "production"
+          ? "http://localhost:" + (process.env.REALTIME_PORT ?? "4000")
+          : undefined)
+      }
+    />
+  );
 }

@@ -56,7 +56,7 @@ internal endpoints with a service token. Web persists then broadcasts via realti
 Pure createState, applyIntent, isTerminal and getResult live in packages/game-engine.
 Realtime decides outcomes. Web updates Match, MatchParticipant and GameStat
 in one transaction. Competition is data linked by CompetitionMatch.nextMatchId.
-The host cannot force an outcome.
+The host cannot force an outcome. [ADR-0014](docs/adr/0014-chess-js.md) selects chess.js; [ADR-0025](docs/adr/0025-gaming-room-persistence.md) defines persistent rooms and single-instance realtime recovery.
 
 ## Theming
 One AppShell maps sectionForPath() to the root data-section for section CSS
@@ -75,7 +75,7 @@ full-table JS. The unauthenticated landing renders no UGC.
 ## Operations and deployment
 
 [ADR-0015](docs/adr/0015-operations-simplicity.md) sets the operational baseline.
-Use native PostgreSQL 16 for development and tests. Through Phase 7, run one web
+Use native PostgreSQL 16 for development and tests. Through Phase 8a-S1, run one web
 instance with process-local minute counters and one persistent Socket.IO instance.
 Restarting web resets counters. Before scaling out in Phase 8 provision Redis 7,
 wire shared quotas and the socket adapter and verify cross-instance behavior.

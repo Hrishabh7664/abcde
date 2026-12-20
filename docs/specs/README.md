@@ -9,8 +9,8 @@
 005 | [College Corner](005-college-corner.md) | APPROVED
 006 | [Tech Club](006-tech-club.md) | APPROVED
 007 | [Leaderboards](007-leaderboards.md) | APPROVED
-008 | Gaming lobby | DRAFT
-009 | Games and competition | DRAFT
+008 | [Gaming lobby](008-gaming-lobby.md) | APPROVED
+009 | [Games and competition](009-games-and-competition.md) | APPROVED
 010 | Personal | DRAFT
 011 | Discovery | DRAFT
 012 | Moderation and audit | DRAFT

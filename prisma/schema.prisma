@@ -17,6 +17,8 @@ enum Role {
 }
 
 model College {
+  gameRooms            GameRoom[]
+  competitions         Competition[]
   leaderboardSnapshots LeaderboardSnapshot[]
   techPosts            TechClubPost[]
   id                   String                @id @default(cuid())
@@ -29,33 +31,44 @@ model College {
 }
 
 model User {
-  helpfulMarks         HelpfulMark[]
-  leaderboardSnapshots LeaderboardSnapshot[]
-  badges               UserBadge[]
-  academicRecords      AcademicRecord[]           @relation("AcademicStudent")
-  verifiedRecords      AcademicRecord[]           @relation("AcademicVerifier")
-  selfReport           StudentAcademicSelfReport?
-  techPosts            TechClubPost[]
-  responses            OfficialResponse[]
-  id                   String                     @id @default(cuid())
-  collegeId            String
-  college              College                    @relation(fields: [collegeId], references: [id])
-  email                String
-  passwordHash         String
-  ver                  Int                        @default(0)
-  emailVerifiedAt      DateTime?
-  createdAt            DateTime                   @default(now())
-  roles                UserRole[]
-  profile              StudentProfile?
-  posts                Post[]
-  comments             Comment[]
-  votes                Vote[]
-  pollVotes            PollVote[]
-  bookmarks            Bookmark[]
-  aliases              AnonymousAlias[]
-  reports              Report[]
-  memberships          CommunityMember[]
-  ownedGroups          Community[]
+  hostedRooms            GameRoom[]
+  roomMemberships        RoomMember[]
+  wins                   Match[]                    @relation("MatchWinner")
+  matchParticipants      MatchParticipant[]
+  gameStats              GameStat[]
+  competitions           Competition[]
+  competitionPlacements  CompetitionPlacement[]
+  sentFriendRequests     FriendRequest[]            @relation("FriendFrom")
+  receivedFriendRequests FriendRequest[]            @relation("FriendTo")
+  friendsA               Friendship[]               @relation("FriendA")
+  friendsB               Friendship[]               @relation("FriendB")
+  helpfulMarks           HelpfulMark[]
+  leaderboardSnapshots   LeaderboardSnapshot[]
+  badges                 UserBadge[]
+  academicRecords        AcademicRecord[]           @relation("AcademicStudent")
+  verifiedRecords        AcademicRecord[]           @relation("AcademicVerifier")
+  selfReport             StudentAcademicSelfReport?
+  techPosts              TechClubPost[]
+  responses              OfficialResponse[]
+  id                     String                     @id @default(cuid())
+  collegeId              String
+  college                College                    @relation(fields: [collegeId], references: [id])
+  email                  String
+  passwordHash           String
+  ver                    Int                        @default(0)
+  emailVerifiedAt        DateTime?
+  createdAt              DateTime                   @default(now())
+  roles                  UserRole[]
+  profile                StudentProfile?
+  posts                  Post[]
+  comments               Comment[]
+  votes                  Vote[]
+  pollVotes              PollVote[]
+  bookmarks              Bookmark[]
+  aliases                AnonymousAlias[]
+  reports                Report[]
+  memberships            CommunityMember[]
+  ownedGroups            Community[]
 
   @@unique([collegeId, email])
 }
@@ -425,4 +438,214 @@ model LeaderboardSnapshot {
   @@unique([board, userId])
   @@index([collegeId, board, rank])
   @@index([board, rank])
+}
+
+enum RoomVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum RoomStatus {
+  WAITING
+  IN_PROGRESS
+  CLOSED
+}
+
+enum MatchStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum MatchResult {
+  WIN
+  LOSE
+  DRAW
+}
+
+enum CompetitionFormat {
+  SINGLE_ELIM
+  ROUND_ROBIN
+}
+
+enum CompetitionStatus {
+  OPEN
+  STARTED
+  COMPLETED
+}
+
+enum CompetitionScope {
+  COLLEGE
+  FRIEND_GROUP
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  BLOCKED
+}
+
+model Game {
+  id           String        @id @default(cuid())
+  key          String        @unique
+  name         String
+  minPlayers   Int
+  maxPlayers   Int
+  modes        String[]
+  available    Boolean
+  comingSoon   Boolean       @default(false)
+  rooms        GameRoom[]
+  matches      Match[]
+  stats        GameStat[]
+  competitions Competition[]
+}
+
+model GameRoom {
+  id         String         @id @default(cuid())
+  collegeId  String
+  college    College        @relation(fields: [collegeId], references: [id])
+  gameId     String
+  game       Game           @relation(fields: [gameId], references: [id])
+  hostId     String
+  host       User           @relation(fields: [hostId], references: [id])
+  code       String?        @db.VarChar(6)
+  visibility RoomVisibility
+  capacity   Int
+  status     RoomStatus     @default(WAITING)
+  settings   Json
+  createdAt  DateTime       @default(now())
+  members    RoomMember[]
+  matches    Match[]
+
+  @@index([collegeId, gameId, status, visibility, createdAt])
+}
+
+model RoomMember {
+  roomId   String
+  room     GameRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id])
+  team     String?
+  ready    Boolean   @default(false)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+
+  @@id([roomId, userId])
+  @@index([userId, leftAt])
+}
+
+model Match {
+  id               String             @id @default(cuid())
+  roomId           String
+  room             GameRoom           @relation(fields: [roomId], references: [id])
+  gameId           String
+  game             Game               @relation(fields: [gameId], references: [id])
+  competitionId    String?
+  competition      Competition?       @relation(fields: [competitionId], references: [id])
+  status           MatchStatus        @default(IN_PROGRESS)
+  winnerUserId     String?
+  winner           User?              @relation("MatchWinner", fields: [winnerUserId], references: [id])
+  winnerTeam       String?
+  startedAt        DateTime           @default(now())
+  endedAt          DateTime?
+  reason           String?
+  participants     MatchParticipant[]
+  competitionMatch CompetitionMatch?
+
+  @@index([roomId, status])
+}
+
+model MatchParticipant {
+  matchId String
+  match   Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User         @relation(fields: [userId], references: [id])
+  team    String?
+  score   Int          @default(0)
+  result  MatchResult?
+  stats   Json
+
+  @@id([matchId, userId])
+  @@index([userId])
+}
+
+model GameStat {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId    String
+  game      Game     @relation(fields: [gameId], references: [id])
+  played    Int      @default(0)
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  draws     Int      @default(0)
+  highScore Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, gameId])
+}
+
+model Competition {
+  id          String                 @id @default(cuid())
+  collegeId   String
+  college     College                @relation(fields: [collegeId], references: [id])
+  gameId      String
+  game        Game                   @relation(fields: [gameId], references: [id])
+  format      CompetitionFormat
+  status      CompetitionStatus      @default(OPEN)
+  createdById String
+  creator     User                   @relation(fields: [createdById], references: [id])
+  scope       CompetitionScope
+  createdAt   DateTime               @default(now())
+  matches     Match[]
+  bracket     CompetitionMatch[]
+  placements  CompetitionPlacement[]
+}
+
+model CompetitionMatch {
+  id              String             @id @default(cuid())
+  competitionId   String
+  competition     Competition        @relation(fields: [competitionId], references: [id])
+  round           Int
+  matchId         String?            @unique
+  match           Match?             @relation(fields: [matchId], references: [id])
+  nextMatchId     String?
+  nextMatch       CompetitionMatch?  @relation("Bracket", fields: [nextMatchId], references: [id])
+  previousMatches CompetitionMatch[] @relation("Bracket")
+  slot            Int
+
+  @@unique([competitionId, round, slot])
+}
+
+model CompetitionPlacement {
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  place         Int
+
+  @@id([competitionId, userId])
+}
+
+model FriendRequest {
+  id         String              @id @default(cuid())
+  fromUserId String
+  from       User                @relation("FriendFrom", fields: [fromUserId], references: [id])
+  toUserId   String
+  to         User                @relation("FriendTo", fields: [toUserId], references: [id])
+  status     FriendRequestStatus @default(PENDING)
+  createdAt  DateTime            @default(now())
+
+  @@unique([fromUserId, toUserId])
+}
+
+model Friendship {
+  userAId   String
+  userA     User     @relation("FriendA", fields: [userAId], references: [id])
+  userBId   String
+  userB     User     @relation("FriendB", fields: [userBId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@id([userAId, userBId])
+  @@index([userBId])
 }

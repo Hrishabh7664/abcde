@@ -83,6 +83,8 @@ Set variables in Railway, never in a committed file.
 | --- | --- |
 | Web | DATABASE_URL from managed PostgreSQL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, INTERNAL_SERVICE_TOKEN, ALLOWED_EMAIL_DOMAIN, AUTH_OTP_ENABLED=false, WEB_URL and PORT=3000 |
 | Realtime | Matching JWT_ACCESS_SECRET, JWT_REFRESH_SECRET and INTERNAL_SERVICE_TOKEN, WEB_URL set to the public web origin, PORT=4000 |
+
+Gaming uses a single realtime instance. Production must route browser Socket.IO connections through the web origin (or a deployment that securely shares the access cookie); set REALTIME_PUBLIC_URL for the browser-facing endpoint. The default local port is 4000. The test server uses 4217. Run `pnpm job:leaderboards --test` to refresh isolated test rankings; `pnpm job:leaderboards` refreshes development rankings.
 | Optional | TRUST_PROXY=true only for a trusted ingress that overwrites X-Real-IP and blocks direct traffic. Otherwise a single local auth quota applies. FEATURE_* switches default off. |
 | Later | REDIS_URL for Phase 8. S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY when media is enabled. |
 

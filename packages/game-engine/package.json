@@ -3,5 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {},
-  "dependencies": {}
+  "dependencies": {
+    "chess.js": "^1.0.0"
+  }
 }

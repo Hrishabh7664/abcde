@@ -19,7 +19,7 @@ test("Leaderboards: verified badges, self-reported labels, community and gaming 
   expect(result.status()).toBe(200);
   const summary = await result.json();
   expect(summary.computed.academic).toBeGreaterThanOrEqual(6);
-  expect(summary.computed.gaming).toBe(0);
+  expect(summary.computed.gaming).toBeGreaterThanOrEqual(0);
   await page.request.post("/api/auth/logout", { headers });
   const student = {
     email: "ranking.f_it_" + year + "@" + defaultDomain,
@@ -49,9 +49,11 @@ test("Leaderboards: verified badges, self-reported labels, community and gaming 
     .getByRole("navigation", { name: "Leaderboard tabs" })
     .getByRole("link", { name: "Gaming", exact: true })
     .click();
-  await expect(
-    page.getByText("No gaming data yet — play a game to appear here"),
-  ).toBeVisible();
+  if (summary.computed.gaming === 0)
+    await expect(
+      page.getByText("No gaming data yet — play a game to appear here"),
+    ).toBeVisible();
+  else await expect(page.locator(".podium article").first()).toBeVisible();
   await page.goto("/profile");
   await expect(page.getByText("Campus Elite", { exact: false })).toHaveCount(0);
   expect(
