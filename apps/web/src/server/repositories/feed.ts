@@ -1,7 +1,8 @@
-import { PrismaClient, Prisma, type Post } from "@prisma/client";
+import { Prisma, type Post } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import type { Query, Draft, Reply } from "@campus/shared/src/feed";
-import { db, inTransaction } from "./users";
+export { atomic } from "./users";
+import { db } from "./users";
 export type Viewer = {
   userId: string;
   collegeId: string;
@@ -10,12 +11,6 @@ export type Viewer = {
   division: string;
   groups: string[];
 };
-export function atomic<T>(fn: () => Promise<T>) {
-  const client = db();
-  return client instanceof PrismaClient
-    ? client.$transaction((tx) => inTransaction(tx, fn))
-    : fn();
-}
 export function memberships(userId: string, collegeId: string) {
   return db().community.findMany({
     where: { collegeId, members: { some: { userId } } },

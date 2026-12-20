@@ -6,7 +6,7 @@ import { currentAcademicYearStart } from "@campus/shared/src/branches";
 import * as schema from "@campus/shared/src/feed";
 import * as feed from "../src/server/services/feed";
 import type { Account } from "../src/server/repositories/users";
-import { inTransaction } from "../src/server/repositories/users";
+import { atomic, inTransaction } from "../src/server/repositories/users";
 import { Denied } from "../src/server/services/auth";
 import sharp from "sharp";
 // This runner starts a fresh process per file. Never use a developer's bucket.
@@ -185,14 +185,29 @@ it("S5 thread aliases, nested comments, actual count and rollback", async () => 
   );
   assert.equal((await feed.detail(b, p.id)).commentCount, 2);
 });
+it("Feed transaction rolls back a nested vote and score together", async () => {
+  const p = await publish();
+  const rollback = Error("forced rollback");
+  await assert.rejects(
+    atomic(async () => {
+      assert.equal((await feed.vote(b, p.id, { value: 1 })).score, 1);
+      throw rollback;
+    }),
+    (error) => error === rollback,
+  );
+  assert.equal(await db.vote.count({ where: { targetId: p.id } }), 0);
+  assert.equal((await feed.detail(b, p.id)).score, 0);
+});
 it("S6 concurrent vote upserts and changes preserve the score", async () => {
   const p = await publish();
-  await Promise.all(
-    Array.from({ length: 6 }, () => feed.vote(b, p.id, { value: 1 })),
-  );
-  assert.equal(await db.vote.count({ where: { targetId: p.id } }), 1);
-  assert.equal((await feed.detail(a, p.id)).score, 1);
-  assert.equal((await feed.vote(b, p.id, { value: -1 })).score, -1);
+  for (let round = 0; round < 10; round++) {
+    const value = round % 2 === 0 ? 1 : -1;
+    await Promise.all(
+      Array.from({ length: 6 }, () => feed.vote(b, p.id, { value })),
+    );
+    assert.equal(await db.vote.count({ where: { targetId: p.id } }), 1);
+    assert.equal((await feed.detail(a, p.id)).score, value);
+  }
 });
 it("poll choice is unique across connections and scoped to option's post", async () => {
   const p = await publish({ type: "POLL", options: ["Yes", "No"] });
