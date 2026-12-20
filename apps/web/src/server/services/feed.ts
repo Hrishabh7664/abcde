@@ -1,3 +1,4 @@
+import { flairs } from "../repositories/profile";
 import { randomUUID } from "node:crypto";
 import type { Post } from "@prisma/client";
 import type { z } from "zod";
@@ -56,7 +57,7 @@ function base(p: Row | CommentRow) {
         anonymous: false,
         name: p.author.profile?.fullName ?? "Student",
         id: p.authorId,
-        badges: [],
+        badges: flairs(p.author),
       };
   return {
     id,

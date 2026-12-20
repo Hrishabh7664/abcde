@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import Flair from "../../components/Flair";
 import Link from "next/link";
 import { id, type Post } from "@guild/shared/src/feed";
 import * as c from "@guild/shared/src/confessions";
@@ -49,6 +50,7 @@ export function Daily() {
       ) : winner ? (
         <Link href={"/confessions?post=" + winner.id}>
           <strong>↑ {winner.score}</strong> {winner.body}
+          <Flair badges={winner.author.anonymous ? [] : winner.author.badges} />
         </Link>
       ) : (
         <small>

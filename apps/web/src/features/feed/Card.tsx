@@ -76,6 +76,7 @@ export default function Card({
   return (
     <article className="paper">
       <div className="line">
+        <strong>{p.author.name}</strong>
         <Flair author={p.author} />
         <small>{new Date(p.createdAt).toLocaleString()}</small>
         <small>

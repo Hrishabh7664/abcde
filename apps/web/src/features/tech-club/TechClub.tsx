@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Flair from "../../components/Flair";
 import Markdown from "react-markdown";
 import type { z } from "zod";
 import * as schema from "@guild/shared/src/tech-club";
@@ -141,7 +142,8 @@ function Note({
   ) : (
     <article className="paper tech-note">
       <small>
-        {post.authorName} · {new Date(post.createdAt).toLocaleString()}
+        {post.authorName} <Flair badges={post.badges} /> ·{" "}
+        {new Date(post.createdAt).toLocaleString()}
       </small>
       <h3>{post.title}</h3>
       <Render body={post.body} />

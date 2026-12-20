@@ -4,6 +4,7 @@ import {
   enroll,
 } from "../apps/web/src/server/repositories/enrollment";
 import { BRANCH_CODES } from "../packages/shared/src/branches";
+import { seedBadges } from "./badges";
 import argon2 from "argon2";
 import {
   currentAcademicYearStart,
@@ -58,6 +59,7 @@ async function seed() {
   try {
     await db.$transaction(
       async (tx) => {
+        await seedBadges(tx);
         const college = await tx.college.upsert({
           where: { emailDomain },
           create: { emailDomain, name: "TSDCEM" },

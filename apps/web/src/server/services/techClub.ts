@@ -1,3 +1,4 @@
+import { flairs } from "../repositories/profile";
 import * as schema from "@guild/shared/src/tech-club";
 import { ok } from "@guild/shared/src/feed";
 import type { Account } from "../repositories/users";
@@ -17,6 +18,7 @@ function serialize(row: Awaited<ReturnType<typeof repo.detail>>) {
     body: row.body,
     createdAt: row.createdAt.toISOString(),
     authorName: row.author.profile?.fullName ?? "Maintainer",
+    badges: flairs(row.author),
   });
 }
 export async function list(user: Account, q: schema.Query) {

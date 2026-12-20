@@ -1,3 +1,4 @@
+import { flair } from "./flair";
 import { z } from "zod";
 import { id, page, publicPost } from "./feed";
 export const status = z.enum([
@@ -41,6 +42,7 @@ export const official = z
     body: z.string(),
     name: z.string(),
     role: z.literal("COLLEGE_REP"),
+    badges: flair.array(),
     isVerified: z.boolean(),
     createdAt: z.string().datetime(),
   })

@@ -1,0 +1,1 @@
+sgpa Decimal @db.Decimal(4,2)

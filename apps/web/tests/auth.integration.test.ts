@@ -112,6 +112,7 @@ postgresTest(
       ["STUDENT"],
     );
     assert.deepEqual(row.profile, {
+      showSgpaOnProfile: false,
       ...profile,
       userId: row.id,
       bio: null,

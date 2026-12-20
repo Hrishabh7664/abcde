@@ -1,6 +1,7 @@
 import type { sections } from "@guild/shared/src/auth";
 export const navigation = [
   ["feed", "Feed"],
+  ["profile", "Profile"],
   ["communities", "Communities"],
   ["messages", "Personal"],
   ["gaming", "Gaming"],
@@ -17,6 +18,7 @@ export function sectionForPath(path: string): (typeof sections)[number] {
       return "communities";
     case "messages":
     case "discover":
+    case "profile":
     case "u":
       return "personal";
     case "communities":

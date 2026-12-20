@@ -8,13 +8,13 @@
 004 | [Confessions](004-confessions.md) | APPROVED
 005 | [College Corner](005-college-corner.md) | APPROVED
 006 | [Tech Club](006-tech-club.md) | APPROVED
-007 | Leaderboards | DRAFT
+007 | [Leaderboards](007-leaderboards.md) | APPROVED
 008 | Gaming lobby | DRAFT
 009 | Games and competition | DRAFT
 010 | Personal | DRAFT
 011 | Discovery | DRAFT
 012 | Moderation and audit | DRAFT
-013 | Badges and flair propagation | DRAFT
+013 | [Badges and flair propagation](013-badges.md) | APPROVED
 
 Use the [template](_TEMPLATE.md) at the start of each phase. Only specs listed
 in the [active plan](000-build-all.md) qualify for the AGENTS.md promotion exception.

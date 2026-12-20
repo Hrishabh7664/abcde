@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { seedBadges } from "./badges";
 import argon2 from "argon2";
 import {
   currentAcademicYearStart,
@@ -14,6 +15,7 @@ async function prepare() {
     throw Error("Invalid test database");
   const client = new PrismaClient({ datasourceUrl: url });
   try {
+    await seedBadges(client);
     const college = await client.college.upsert({
       where: { emailDomain: defaultDomain },
       create: { name: "Synthetic", emailDomain: defaultDomain },
@@ -23,6 +25,29 @@ async function prepare() {
     const email =
       "corner.representative_it_" + admissionYear + "@" + defaultDomain;
     const collegeId = college.id;
+    await client.user.upsert({
+      where: {
+        collegeId_email: {
+          collegeId,
+          email: "profile.admin_it_" + admissionYear + "@" + defaultDomain,
+        },
+      },
+      update: {},
+      create: {
+        collegeId,
+        email: "profile.admin_it_" + admissionYear + "@" + defaultDomain,
+        passwordHash: await argon2.hash("Synthetic-Profile-123"),
+        profile: {
+          create: {
+            admissionYear,
+            branch: "it",
+            division: "A",
+            fullName: "Test Admin",
+          },
+        },
+        roles: { create: [{ role: "STUDENT" }, { role: "ADMIN" }] },
+      },
+    });
     await client.user.upsert({
       where: {
         collegeId_email: {

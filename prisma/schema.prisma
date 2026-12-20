@@ -28,16 +28,20 @@ model College {
 }
 
 model User {
+  badges          UserBadge[]
+  academicRecords AcademicRecord[]           @relation("AcademicStudent")
+  verifiedRecords AcademicRecord[]           @relation("AcademicVerifier")
+  selfReport      StudentAcademicSelfReport?
   techPosts       TechClubPost[]
   responses       OfficialResponse[]
-  id              String             @id @default(cuid())
+  id              String                     @id @default(cuid())
   collegeId       String
-  college         College            @relation(fields: [collegeId], references: [id])
+  college         College                    @relation(fields: [collegeId], references: [id])
   email           String
   passwordHash    String
-  ver             Int                @default(0)
+  ver             Int                        @default(0)
   emailVerifiedAt DateTime?
-  createdAt       DateTime           @default(now())
+  createdAt       DateTime                   @default(now())
   roles           UserRole[]
   profile         StudentProfile?
   posts           Post[]
@@ -62,14 +66,15 @@ model UserRole {
 }
 
 model StudentProfile {
-  userId        String  @id
-  user          User    @relation(fields: [userId], references: [id])
-  fullName      String
-  branch        String
-  admissionYear Int
-  division      String  @db.VarChar(4)
-  bio           String?
-  avatarUrl     String?
+  showSgpaOnProfile Boolean @default(false)
+  userId            String  @id
+  user              User    @relation(fields: [userId], references: [id])
+  fullName          String
+  branch            String
+  admissionYear     Int
+  division          String  @db.VarChar(4)
+  bio               String?
+  avatarUrl         String?
 }
 
 enum Visibility {
@@ -338,4 +343,47 @@ model TechClubPost {
   deletedAt DateTime?
 
   @@index([collegeId, deletedAt, createdAt, id])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  key         String      @unique
+  name        String
+  description String
+  icon        String
+  users       UserBadge[]
+}
+
+model UserBadge {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  awardedAt DateTime @default(now())
+  source    String
+  periodKey String   @default("")
+
+  @@id([userId, badgeId, periodKey])
+}
+
+model AcademicRecord {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation("AcademicStudent", fields: [userId], references: [id])
+  semester     Int
+  gpaOrPercent Decimal  @db.Decimal(4, 2)
+  verifiedById String
+  verifier     User     @relation("AcademicVerifier", fields: [verifiedById], references: [id])
+  verifiedAt   DateTime @default(now())
+
+  @@unique([userId, semester])
+}
+
+model StudentAcademicSelfReport {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id])
+  sgpa       Decimal  @db.Decimal(4, 2)
+  semester   Int?
+  reportedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

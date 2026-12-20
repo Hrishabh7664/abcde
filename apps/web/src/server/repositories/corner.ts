@@ -65,7 +65,16 @@ export function metadata(u: Viewer, ids: string[]) {
         where: { rep: { collegeId: u.collegeId } },
         orderBy: { createdAt: "asc" },
         include: {
-          rep: { select: { profile: { select: { fullName: true } } } },
+          rep: {
+            select: {
+              profile: { select: { fullName: true } },
+              badges: {
+                select: {
+                  badge: { select: { key: true, name: true, icon: true } },
+                },
+              },
+            },
+          },
         },
       },
     },

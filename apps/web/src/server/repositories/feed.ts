@@ -81,7 +81,14 @@ export async function ranked(u: Viewer, q: Query, communityId?: string) {
  SELECT id FROM ranked WHERE n > ${q.cursor ? sql`(SELECT n FROM ranked WHERE id=${q.cursor})` : sql`0`} ORDER BY n LIMIT ${q.limit + 1}`;
 }
 const attribution = {
-  author: { select: { profile: { select: { fullName: true } } } },
+  author: {
+    select: {
+      profile: { select: { fullName: true } },
+      badges: {
+        select: { badge: { select: { key: true, name: true, icon: true } } },
+      },
+    },
+  },
   alias: { select: { displayName: true } },
 } as const;
 export async function hydrate(u: Viewer, ids: string[]) {

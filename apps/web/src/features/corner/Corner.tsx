@@ -192,6 +192,7 @@ function Note({
       </div>
       <h3>{p.title}</h3>
       <p className="copy">{p.body}</p>
+      <strong>{p.author.name}</strong>
       <Flair author={p.author} />
       <div className="line tools">
         <strong>
@@ -226,6 +227,7 @@ function Note({
         <section key={r.id} className="official">
           <div className="line">
             <strong>{r.name}</strong>
+            <Flair badges={r.badges} />
             <span>College representative</span>
             {r.isVerified && <b>✓ Verified</b>}
           </div>

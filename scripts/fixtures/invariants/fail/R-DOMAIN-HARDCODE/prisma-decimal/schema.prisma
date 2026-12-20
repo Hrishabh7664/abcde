@@ -1,0 +1,2 @@
+sgpa Decimal @db.Decimal(4,2)
+contact String @default("student@db.Decimal")

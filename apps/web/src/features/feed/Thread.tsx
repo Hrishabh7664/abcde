@@ -17,6 +17,7 @@ function Branch({
   if (!children.length) return null;
   const list = children.map((row) => (
     <div className="reply" key={row.id}>
+      <strong>{row.author.name}</strong>
       <Flair author={row.author} />
       <p className="copy">{row.body}</p>
       <button onClick={() => reply(row)}>Reply</button>

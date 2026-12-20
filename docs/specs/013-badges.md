@@ -1,5 +1,5 @@
 ---
-Status: DRAFT
+Status: APPROVED
 Source: build-plan
 Owner:
 ADRs: 0008
@@ -13,7 +13,7 @@ same recognition without recalculating eligibility on every read.
 
 ## Out of scope
 Spec 007 owns ranking and snapshots. Phase 8 supplies tournament results and
-connects the lobby. Confirm community award thresholds before approval.
+connects the lobby. Community award thresholds belong to Phase 7B.
 
 ## Interface contract
 Seed Badge(id, key, name, description, icon) with campus_elite, academic_excellence,
@@ -23,6 +23,8 @@ uniqueness per user, badge and period. Serialize stored awards into public DTOs
 for one shared `<Flair>` component across feed, comments, lobby, leaderboards and profiles. Omit author flair on anonymous content.
 
 ## Acceptance criteria
+- Phase 7A seeds the six badges, supports audited admin grants, and includes batch-loaded flair on existing surfaces.
+- Phase 7B implements automatic awards and verified eligibility.
 
 ## Invariants touched
 S4, S5, S7 and data integrity rules for uniqueness, ranks and verified academic records.

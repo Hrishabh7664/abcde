@@ -1,3 +1,4 @@
+import { flair } from "./flair";
 import { z } from "zod";
 import { id, page } from "./feed";
 export const create = z
@@ -13,6 +14,7 @@ export const grant = z.object({ role: z.literal("MAINTAINER") }).strict();
 export const post = create.extend({
   id,
   authorName: z.string(),
+  badges: flair.array(),
   createdAt: z.string().datetime(),
 });
 export const list = z.object({

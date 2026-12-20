@@ -1,6 +1,12 @@
-# Slice 006 — Tech Club
+# Slice 007A — Profile and recognition
 
 ## Done
+Phase 7A adds profile editing, verified academic imports, private self-reports,
+badge grants and batched flair attribution. Migration 202612200008_profile.
+Tests in apps/web/tests/profile.integration.test.ts, flair.test.ts and browser/profile.spec.ts.
+Phase 7B retains leaderboard computation, helpful marks and automatic awards.
+
+## Phase 6
 Phase 6 adds scoped Tech Club reads, maintainer CRUD, admin role grants, soft
 deletion and safe Markdown rendering. Migration 202612200007_tech_club.
 - apps/web/tests/tech-club.integration.test.ts checks S3, S4, S8, S12, S14.
@@ -74,7 +80,7 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Leaderboards and Badges specs 007 and 013 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Phase 7B leaderboard computation and helpful marks per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers

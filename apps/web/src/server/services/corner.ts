@@ -1,3 +1,4 @@
+import { flairs } from "../repositories/profile";
 import type { z } from "zod";
 import * as c from "@guild/shared/src/corner";
 import { atomic, type Account } from "../repositories/users";
@@ -32,6 +33,7 @@ async function questions(u: Viewer, ids: string[]) {
         createdAt: r.createdAt.toISOString(),
         name: r.rep.profile?.fullName ?? "College representative",
         role: "COLLEGE_REP",
+        badges: flairs(r.rep),
       })),
     });
   });

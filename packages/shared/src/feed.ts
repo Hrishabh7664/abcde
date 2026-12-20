@@ -1,3 +1,4 @@
+import { flair } from "./flair";
 import { z } from "zod";
 export const id = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
 const text = (n: number) => z.string().trim().min(1).max(n);
@@ -79,7 +80,7 @@ const author = z.discriminatedUnion("anonymous", [
       anonymous: z.literal(false),
       name: z.string(),
       id,
-      badges: z.array(z.string()),
+      badges: z.array(flair),
     })
     .strict(),
 ]);

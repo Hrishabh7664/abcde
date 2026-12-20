@@ -18,6 +18,8 @@ type Options<T> = {
   schema?: z.ZodType<T, z.ZodTypeDef, unknown>;
   rateLimit?: number;
   internal?: boolean;
+  userRateLimit?: number;
+  academicImport?: boolean;
 };
 type Context = { params: Promise<{ id?: string }> };
 function checkInternal(req: NextRequest) {
@@ -32,10 +34,14 @@ function checkInternal(req: NextRequest) {
   )
     throw new auth.Denied("FORBIDDEN", 403);
 }
-async function readJson(req: NextRequest) {
+async function readJson(req: NextRequest, academicImport = false) {
   const reader = req.body?.getReader();
   if (!reader) return null;
-  const limit = req.nextUrl.pathname === "/api/posts" ? 7100000 : 64000;
+  const limit = academicImport
+    ? 1100000
+    : req.nextUrl.pathname === "/api/posts"
+      ? 7100000
+      : 64000;
   const chunks: Uint8Array[] = [];
   let length = 0;
   for (;;) {
@@ -49,7 +55,35 @@ async function readJson(req: NextRequest) {
     chunks.push(value);
   }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+    const bytes = Buffer.concat(chunks);
+    if (
+      academicImport &&
+      req.headers.get("content-type")?.startsWith("multipart/form-data")
+    ) {
+      const form = await new Response(bytes, {
+        headers: { "content-type": req.headers.get("content-type")! },
+      }).formData();
+      const file = form.get("file");
+      if (!(file instanceof File) || file.size > 1048576) return null;
+      const lines = (await file.text())
+        .replace(/^\uFEFF/, "")
+        .trim()
+        .split(/\r?\n/);
+      if (lines.shift()?.trim() !== "email,semester,gpaOrPercent") return null;
+      return lines.map((line) => {
+        const cells = line
+          .split(",")
+          .map((v) => v.trim().replace(/^"(.*)"$/, "$1"));
+        if (cells.length !== 3) return null;
+        return {
+          email: cells[0],
+          semester: cells[1] ? Number(cells[1]) : null,
+          gpaOrPercent: cells[2] ? Number(cells[2]) : null,
+        };
+      });
+    }
+    if (academicImport && bytes.length > 1048576) return null;
+    return JSON.parse(bytes.toString("utf8")) as unknown;
   } catch {
     return null;
   }
@@ -85,12 +119,17 @@ export function withRoute<T = undefined>(
         ? await auth.authorize(token(opts.auth), opts.auth, opts.roles)
         : undefined;
       if (session && !opts.rateLimit) await limit(session.current.sub, 60);
+      if (session && opts.userRateLimit)
+        await limit(
+          session.current.sub + ":" + req.nextUrl.pathname,
+          opts.userRateLimit,
+        );
       let input: T | undefined;
       if (opts.schema) {
         const body: unknown =
           req.method === "GET"
             ? Object.fromEntries(req.nextUrl.searchParams)
-            : await readJson(req);
+            : await readJson(req, opts.academicImport);
         const result = opts.schema.safeParse(body);
         if (!result.success)
           return json(

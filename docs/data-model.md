@@ -50,10 +50,12 @@ Post.type gains CONFESSION. Require an anonymous alias, college scope, no title 
 TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). College-scoped active posts. Markdown source is rendered safely per ADR-0022. Writes require MAINTAINER; ADMIN grants that role to existing students. Mutations and grants append AuditLog.
 
 ## Recognition (Phase 7, ADR-0020)
-- StudentAcademicSelfReport(userId PK/FK, sgpa Decimal(3,2), semester Int?, reportedAt, updatedAt). One upsertable, non-authoritative row per user.
+- StudentAcademicSelfReport(userId PK/FK, sgpa Decimal(4,2), semester Int?, reportedAt, updatedAt). One upsertable, non-authoritative row per user.
   Implementation note: use Decimal(4,2) with a 0.00–10.00 check because the proposed Decimal(3,2) cannot represent 10.00.
 - Extend StudentProfile with showSgpaOnProfile Boolean default false.
-- Latest verified AcademicRecord takes precedence. Snapshots include verified Boolean.
+- Badge(id, key unique, name, description, icon). Six seeded keys per spec 013.
+- UserBadge(userId, badgeId, awardedAt, source, periodKey) composite primary key; empty string represents no period. Cascade on user delete.
+- AcademicRecord(id, userId, semester, gpaOrPercent Decimal(4,2), verifiedById, verifiedAt), unique (userId,semester). GPA and semester checked in SQL. Latest semester takes precedence. Snapshots include verified Boolean.
 
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain
@@ -64,6 +66,5 @@ Entity | Proposed unique key
 RoomMember | roomId, userId
 Friendship | ordered pair of user IDs
 GameStat | userId, gameId
-UserBadge | userId, badgeId, periodKey (including unperiodized awards)
 
 Review [transaction and deletion rules](rules/data-integrity.md) before queries.

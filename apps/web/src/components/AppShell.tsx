@@ -11,13 +11,14 @@ import Corner from "../features/corner/Corner";
 import Thread from "../features/feed/Thread";
 import dynamic from "next/dynamic";
 const TechClub = dynamic(() => import("../features/tech-club/TechClub"));
+import Profile from "../features/profile/Profile";
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
   const active = path.split("/")[1];
   const title =
     navigation.find(([slug]) => slug === active)?.[1] ??
-    (active === "u" ? "Student profile" : "Community");
+    (["u", "profile"].includes(active) ? "Student profile" : "Community");
   async function logout() {
     try {
       const response = await fetch("/api/auth/logout", { method: "POST" });
@@ -82,6 +83,13 @@ export default function AppShell({ path }: { path: string }) {
           />
         )}
         {active === "tech-club" && <TechClub />}
+        {["u", "profile"].includes(active) && (
+          <Profile
+            key={path}
+            userId={active === "u" ? path.split("/")[2] : undefined}
+            editing={active === "profile"}
+          />
+        )}
         {active === "feed" && <Feed />}
       </main>
     </div>

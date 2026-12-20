@@ -1,7 +1,14 @@
 import type { Input, Edit, Query } from "@guild/shared/src/tech-club";
 import { db, atomic } from "./users";
 const include = {
-  author: { select: { profile: { select: { fullName: true } } } },
+  author: {
+    select: {
+      profile: { select: { fullName: true } },
+      badges: {
+        select: { badge: { select: { key: true, name: true, icon: true } } },
+      },
+    },
+  },
 } as const;
 const scope = (collegeId: string) => ({ collegeId, deletedAt: null });
 export async function list(collegeId: string, q: Query) {
