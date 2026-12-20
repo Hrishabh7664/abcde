@@ -53,7 +53,25 @@ function validated(key, schema) {
   }
   return url;
 }
-const test = command === "test" || command === "test:e2e";
+const suite = command === "test" || command === "integration";
+if (suite && !env.TEST_DATABASE_URL) {
+  if (
+    env.DATABASE_URL &&
+    new URL(env.DATABASE_URL).searchParams.get("schema") === "campushub_test"
+  ) {
+    env.TEST_DATABASE_URL = env.DATABASE_URL;
+  } else if (!env.DATABASE_URL) {
+    console.log(
+      "SKIP PostgreSQL integration tests: no TEST_DATABASE_URL or DATABASE_URL configured.",
+    );
+    if (command === "test") {
+      run(["check:invariants:selftest"]);
+      run(["exec", "tsx", "apps/web/tests/run.ts", "--unit", ...args]);
+    }
+    process.exit(0);
+  }
+}
+const test = suite || command === "test:e2e";
 const browser = command === "dev" && env.CAMPUS_E2E === "true";
 if (browser) {
   if (!env.TEST_DATABASE_URL || env.TEST_DATABASE_URL !== env.DATABASE_URL)
@@ -66,6 +84,15 @@ if (test || command === "setup")
 const generated = ".env.campus";
 if (command !== "prisma") delete env.SHADOW_DATABASE_URL;
 if (command === "setup") {
+  if (args.includes("--dry-run")) {
+    console.log(
+      "Dry run: validated both schema URLs. No writes or child processes.",
+    );
+    console.log(
+      "pnpm install --frozen-lockfile → prisma generate → migrate deploy (campushub_dev, campushub_test) → pnpm seed",
+    );
+    process.exit(0);
+  }
   if (!existsSync(generated)) {
     const keys = [
       "JWT_ACCESS_SECRET",
@@ -116,6 +143,9 @@ switch (command) {
     break;
   case "prisma":
     run(["exec", "prisma", ...args]);
+    break;
+  case "integration":
+    run(["exec", "tsx", "apps/web/tests/run.ts", "--integration", ...args]);
     break;
   case "test":
     run(["check:invariants:selftest"]);

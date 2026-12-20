@@ -20,7 +20,7 @@ ADR-0017 covers runtime choices and ADR-0018 documents the Node test runner.
 - apps/realtime/src/server.test.ts checks a real Socket.IO connection with an
   injected session check, including rejection, user room, ping and revocation.
 
-## In progress
+## Operations prep complete
 Phase 1 operations handoff under [ADR-0015](../../adr/0015-operations-simplicity.md).
 Native PostgreSQL 16 runs on localhost. Development setup seeds one College
 and three synthetic role accounts. Integration tests run real Prisma queries
@@ -29,7 +29,8 @@ Playwright starts both watchers using the test schema on ports 3217 and 4217.
 It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
-On human continuation, prepare specs 002 and 012 per the [plan](../../specs/000-build-all.md).
+Run pnpm test:integration for isolated signup, login and account checks.
+Proceed with Feed spec 002 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers

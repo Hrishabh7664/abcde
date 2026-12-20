@@ -14,7 +14,8 @@
     "setup": "node prisma/workflow.mjs setup",
     "seed": "node prisma/workflow.mjs seed",
     "prisma": "node prisma/workflow.mjs prisma",
-    "test:unit": "node prisma/workflow.mjs unit"
+    "test:unit": "node prisma/workflow.mjs unit",
+    "test:integration": "node prisma/workflow.mjs integration"
   },
   "private": true,
   "packageManager": "pnpm@10.34.10",

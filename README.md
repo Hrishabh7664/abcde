@@ -46,11 +46,15 @@ schema parameters. Keep production separate. Expect slower tests over the networ
 | --- | --- |
 | pnpm dev | Watch web and realtime with the development connection |
 | pnpm test:unit | Run checks independent of PostgreSQL |
+| pnpm test:integration | Run only real PostgreSQL suites, each with rollback. Use `*.integration.test.ts` for new database tests. |
+| pnpm run setup --dry-run | Validate the two schema URLs and preview setup without writing data. |
 | pnpm test | Run guardrail fixtures, unit tests and real PostgreSQL integration tests. Each database test rolls back. |
 | pnpm test:e2e | Run Playwright against pnpm dev on 3217 and 4217 with the test schema. Stop any other dev watcher first. |
 | pnpm seed | Reuse existing development accounts and add missing ones |
 | pnpm prisma migrate dev --name change | Author a migration using the root environment |
 | pnpm typecheck / pnpm lint / pnpm check:invariants / pnpm smoke | Check a change before review |
+
+When neither database URL is configured, the integration tier prints a skip message and exits successfully. The combined command still runs unit tests. A development URL alone cannot authorize integration writes. Set TEST_DATABASE_URL to the dedicated test schema.
 
 Playwright uses installed Windows Chrome or Playwright Chromium. Install the latter
 with `pnpm exec playwright install chromium` if needed. Browser fixtures persist
