@@ -60,6 +60,7 @@ export const profile = z
     avatarUrl: z.string().nullable(),
     flairs: flair.array(),
     owner: z.boolean(),
+    secretName: z.string().nullable().optional(),
     email: z.string().optional(),
     roles: z.array(z.enum(roles)).optional(),
     showSgpaOnProfile: z.boolean().optional(),

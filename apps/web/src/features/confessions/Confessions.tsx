@@ -1,17 +1,23 @@
+import {
+  AnonymousChoice,
+  useSecretChoice,
+} from "../../components/AnonymousChoice";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Flair from "../../components/Flair";
 import Link from "next/link";
 import { id, type Post } from "@guild/shared/src/feed";
 import * as c from "@guild/shared/src/confessions";
-async function request(path: string, body?: string) {
+async function request(path: string, body?: string, useSecretName = false) {
   const res = await fetch(
     "/api/confessions" + path,
     body
       ? {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(c.input.parse({ body })),
+          body: JSON.stringify(
+            c.input.parse({ body, isAnonymous: true, useSecretName }),
+          ),
         }
       : {},
   );
@@ -75,6 +81,7 @@ export default function Confessions({
     [busy, wait] = useState(true),
     [posting, send] = useState(false),
     [error, fail] = useState("");
+  const secret = useSecretChoice();
   const single = id.safeParse(useSearchParams().get("post")).data ?? "";
   useEffect(() => {
     let stale = false;
@@ -136,7 +143,7 @@ export default function Confessions({
               }
               send(true);
               try {
-                c.post.parse(await request("", body));
+                c.post.parse(await request("", body, secret.choice));
                 form.reset();
                 reset("recent");
                 window.dispatchEvent(new Event("confession-change"));
@@ -162,7 +169,8 @@ export default function Confessions({
                 Your alias stays the same in this thread. Moderators can check
                 identity with a recorded reason.
               </small>
-              <button disabled={posting} className="solid">
+              <AnonymousChoice state={secret} />
+              <button disabled={posting || secret.loading} className="solid">
                 Post confession
               </button>
             </div>

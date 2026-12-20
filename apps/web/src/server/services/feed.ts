@@ -1,4 +1,5 @@
 import { flairs } from "../repositories/profile";
+import { forPost } from "./anonymous";
 import { randomUUID } from "node:crypto";
 import type { Post } from "@prisma/client";
 import type { z } from "zod";
@@ -137,7 +138,13 @@ export async function publish(user: Account, input: f.Draft) {
       !(await repo.lockMembership(viewer, input.communityId))
     )
       throw new Denied("FORBIDDEN", 403);
-    await repo.publish(viewer, id, input, bytes);
+    await repo.publish(
+      viewer,
+      id,
+      input,
+      bytes,
+      await forPost(user, input.useSecretName),
+    );
     return view(viewer, id);
   });
 }
@@ -235,16 +242,26 @@ export async function image(
   if (!row) throw new Denied("NOT_FOUND", 404);
   return row.bytes ?? media.download(id);
 }
-export async function confess(user: Account, body: string) {
+export async function confess(
+  user: Account,
+  body: string,
+  useSecretName?: boolean,
+) {
   const { viewer } = await audience(user);
   const id = randomUUID();
   return repo.atomic(async () => {
-    await repo.publish(viewer, id, {
-      type: "CONFESSION",
-      body,
-      visibility: "COLLEGE",
-      isAnonymous: true,
-    });
+    await repo.publish(
+      viewer,
+      id,
+      {
+        type: "CONFESSION",
+        body,
+        visibility: "COLLEGE",
+        isAnonymous: true,
+      },
+      undefined,
+      await forPost(user, useSecretName),
+    );
     return view(viewer, id);
   });
 }

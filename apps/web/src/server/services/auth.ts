@@ -11,6 +11,8 @@ export class Denied extends Error {
   constructor(
     readonly code: (typeof codes)[number] = "AUTH_INVALID",
     readonly status = 401,
+    readonly publicMessage?: string,
+    readonly fieldErrors?: Record<string, string[]>,
   ) {
     super(code);
   }

@@ -194,6 +194,19 @@ nav [aria-current] {
   background: var(--accent);
   color: var(--accent-contrast);
 }
+.section-navigation .mobile-more{display:none}
+.anonymous-choice{display:grid;gap:6px;border:1px solid var(--border);padding:10px;min-width:0}
+.anonymous-choice legend{font-size:12px;color:var(--text-muted)}
+.anonymous-choice label{display:flex;align-items:center;gap:8px}
+.anonymous-choice input{width:auto}
+@media(max-width:767px){
+ .shell .section-navigation{display:flex;justify-content:space-around;align-items:center;overflow:visible;gap:0}
+ .section-navigation>a.nav-extra{display:none}
+ .section-navigation>a.nav-primary{padding:12px 6px;font-size:12px;min-width:0;text-align:center}
+ .section-navigation .mobile-more{display:block;position:static}
+ .mobile-more summary{list-style:none;padding:12px 6px;font-size:12px;font-weight:600;cursor:pointer}
+ .mobile-more .more-links{position:absolute;bottom:100%;right:0;max-width:min(100vw,300px);display:grid;padding:12px;background:var(--bg-elevated);box-shadow:var(--shadow);border:1px solid var(--border)}
+}
 .shell main {
   padding: 8vw 5vw;
 }

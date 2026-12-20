@@ -11,7 +11,7 @@ composite primary key. StudentProfile.userId is its primary key. bio and avatarU
   - `emailVerifiedAt` starts null and is optional for access. An ADMIN sets it via `POST /api/admin/users/:id/verify-email` after checking enrollment records. A future OTP flow may also set it.
   - Increment `ver` to revoke sessions.
 - UserRole(userId, role) with STUDENT assigned at signup
-- StudentProfile(userId, fullName, branch, admissionYear, division, bio, avatarUrl)
+- StudentProfile(userId, fullName, branch, admissionYear, division, bio, avatarUrl, secretName?, secretNameCollegeId?)
   - branch: canonical code from packages/shared BRANCH_CODES (it | ce | ecs | aids | mca)
   - admissionYear: integer, ADMISSION_YEAR_MIN..currentAcademicYearStart
   - academicYear (1–4 UG, 1–2 MCA) derived from admissionYear + today; never stored
@@ -24,7 +24,8 @@ rolls over July 1 UTC per [ADR-0016](adr/0016-branch-codes-and-program-durations
 
 - Post(id, collegeId, authorId, communityId?, type, visibility, branch, academicYear, division, isAnonymous, aliasId?, title?, body, score, commentCount, status, createdAt, editedAt?, deletedAt?). Snapshot academic year, branch and division at creation. Division combines all three.
 - Comment(id, postId, parentId?, authorId, isAnonymous, aliasId?, body, score, createdAt, deletedAt?). Replies inherit post access.
-- AnonymousAlias(id, threadKey, authorId, displayName) unique per post and author.
+- AnonymousAlias(id, threadKey, authorId, displayName) unique per post and author and per thread/displayName. New random aliases use curated adjective/noun pairs. Existing aliases are immutable. Secret name posts snapshot the selected name per ADR-0024.
+- StudentProfile secretName is optional, 3–20 ASCII letters, digits or underscores. The college-scoped raw and case-folded unique indexes use secretNameCollegeId. Both fields are set/cleared together, with claims serialized on College. No secret names are exposed on other profiles.
 - Vote(userId, targetType, targetId, value) keyed by voter and target, value is +1 or -1.
 - PollOption(id, postId, label, order) ordered per post. PollVote(postId, optionId, userId) references the matching pair and permits one choice per post and voter.
 - Bookmark(userId, postId, deletedAt?) keyed by user and post.

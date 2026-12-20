@@ -1,16 +1,23 @@
 import type { sections } from "@guild/shared/src/auth";
 export const navigation = [
-  ["feed", "Feed"],
   ["profile", "Profile"],
+  ["feed", "Feed"],
   ["communities", "Communities"],
-  ["messages", "Personal"],
-  ["gaming", "Gaming"],
   ["confessions", "Confessions"],
   ["corner", "College Corner"],
   ["tech-club", "Tech Club"],
   ["leaderboards", "Leaderboards"],
+  ["gaming", "Gaming"],
+  ["messages", "Messages"],
   ["discover", "Discover"],
 ] as const;
+export const primaryMobile = [
+  "profile",
+  "feed",
+  "communities",
+  "gaming",
+] as const;
+
 export function sectionForPath(path: string): (typeof sections)[number] {
   const key = path.split("/")[1];
   switch (key) {

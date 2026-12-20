@@ -41,6 +41,7 @@ export async function view(user: Account, id = user.id) {
           roles: row.roles.map((r) => r.role),
           showSgpaOnProfile: p.showSgpaOnProfile,
           selfReport: self,
+          secretName: p.secretName,
         }
       : {}),
     academic: verified

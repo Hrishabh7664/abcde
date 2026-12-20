@@ -34,7 +34,10 @@ test("Feed: create, change vote, rollback, comment, reply, report, save and poll
   await button("Post").click();
   const card = page.locator("article").filter({ hasText: body });
   const act = (name: string) => card.getByRole("button", { name, exact: true });
-  await expect(card).toContainText("Anonymous", { timeout: 20000 });
+  await expect(card.locator("strong").first()).toHaveText(
+    /^[A-Z][a-z]+ [A-Z][a-z]+$/,
+    { timeout: 20000 },
+  );
   await expect(card).not.toContainText("Feed Student");
   await act("Upvote").click();
   await expect(act("Downvote")).toBeEnabled({ timeout: 15000 });

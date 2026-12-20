@@ -16,7 +16,10 @@ export const list = withRoute({ auth, schema: c.query }, async (q, _, s) =>
 export const publish = withRoute(
   { auth, schema: c.input },
   async (data, _, s) =>
-    json(c.post.parse(await feed.confess(s.user, data.body)), 201),
+    json(
+      c.post.parse(await feed.confess(s.user, data.body, data.useSecretName)),
+      201,
+    ),
 );
 export const detail = withRoute({ auth }, async (_, req, s, ctx) =>
   json(c.post.parse(await feed.confession(s.user, await key(ctx)))),

@@ -30,6 +30,6 @@ export const branchNames: Record<Branch, string> = {
   it: "Information Technology",
   ce: "Computer Engineering",
   ecs: "Electronics and Computer Science",
-  aids: "Artificial Intelligence and Data Science",
+  aids: "AI and Data Science",
   mca: "Master of Computer Applications",
 };

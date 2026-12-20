@@ -15,6 +15,7 @@
 011 | Discovery | DRAFT
 012 | Moderation and audit | DRAFT
 013 | [Badges and flair propagation](013-badges.md) | APPROVED
+014 | [Pre-Phase-8 polish](014-pre-phase-8-polish.md) | APPROVED
 
 Use the [template](_TEMPLATE.md) at the start of each phase. Only specs listed
 in the [active plan](000-build-all.md) qualify for the AGENTS.md promotion exception.

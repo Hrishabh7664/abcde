@@ -46,7 +46,7 @@ Repositories apply scopeFilter(user) and services check canView(user, entity).
 
 ## Anonymous identity
 Store authorId and key AnonymousAlias by (threadKey, authorId).
-toPublicPost and toPublicComment strip authorId and identifying relations when isAnonymous.
+toPublicPost and toPublicComment strip authorId and identifying relations when isAnonymous. ADR-0024 adds optional persistent secret names and readable random thread aliases.
 
 ## Realtime boundary
 apps/realtime owns sockets, presence, lobby and match state. It calls apps/web

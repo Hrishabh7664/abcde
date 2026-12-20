@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { navigation, sectionForPath } from "../lib/sections";
+import { navigation, sectionForPath, primaryMobile } from "../lib/sections";
 import Feed from "../features/feed/Feed";
 import { Community, Communities } from "../features/communities/Communities";
 import CommunityFeed from "../features/feed/CommunityFeed";
@@ -41,10 +41,15 @@ export default function AppShell({
         <Brand />
         <button onClick={logout}>Sign out ↗</button>
       </header>
-      <nav aria-label="Sections">
+      <nav aria-label="Sections" className="section-navigation">
         {navigation.map(([slug, label]) => (
           <Link
             key={slug}
+            className={
+              primaryMobile.some((p) => p === slug)
+                ? "nav-primary"
+                : "nav-extra"
+            }
             href={"/" + slug}
             aria-current={
               (active === "c" ? "communities" : active) === slug
@@ -55,6 +60,18 @@ export default function AppShell({
             {label}
           </Link>
         ))}
+        <details className="mobile-more" key={path}>
+          <summary>More</summary>
+          <div className="more-links">
+            {navigation
+              .filter(([slug]) => !primaryMobile.some((p) => p === slug))
+              .map(([slug, label]) => (
+                <Link key={slug} href={"/" + slug}>
+                  {label}
+                </Link>
+              ))}
+          </div>
+        </details>
       </nav>
       <main>
         {error && <p role="alert">Sign-out failed. Try again.</p>}

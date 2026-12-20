@@ -3,12 +3,21 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { branchNames, emailSchemas } from "@guild/shared/src/auth";
+import {
+  BRANCH_CODES,
+  BRANCHES,
+  branchNames,
+  currentAcademicYearStart,
+  emailSchemas,
+  type Branch,
+} from "@guild/shared/src/auth";
 import Brand from "../../components/Brand";
 export default function Landing({ domain }: { domain: string }) {
   const schemas = emailSchemas(domain);
   const [identity, setIdentity] = useState("");
   const [signup, setSignup] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState<Branch>();
+  const [selectedYear, setSelectedYear] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const popup = useRef<HTMLDialogElement>(null);
@@ -20,6 +29,11 @@ export default function Landing({ domain }: { domain: string }) {
     resolver: zodResolver(z.object({ email: schemas.collegeEmailSchema })),
   });
   const info = schemas.parsedCollegeEmail.safeParse(identity).data;
+  const branch = selectedBranch ?? info?.branch ?? "it";
+  const years = Array.from(
+    { length: BRANCHES[branch].duration },
+    (_, i) => currentAcademicYearStart() - i,
+  );
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -99,14 +113,15 @@ export default function Landing({ domain }: { domain: string }) {
       <section className="entry">
         <div className="panel w-full">
           <p className="kicker">Student access</p>
-          <h2>
-            {!identity ? "Welcome" : signup ? "Join Guild" : "Sign in"}
-          </h2>
+          <h2>{!identity ? "Welcome" : signup ? "Join Guild" : "Sign in"}</h2>
           {!identity ? (
             <form
               noValidate
               onSubmit={handleSubmit(({ email }) => {
                 setIdentity(email);
+                const parsed = schemas.parsedCollegeEmail.parse(email);
+                setSelectedBranch(parsed.branch);
+                setSelectedYear(parsed.admissionYear);
                 popup.current?.showModal();
               })}
             >
@@ -148,16 +163,43 @@ export default function Landing({ domain }: { domain: string }) {
                   <div className="pair">
                     <label>
                       Branch
-                      <select name="branch">
-                        <option value={info.branch}>
-                          {branchNames[info.branch]}
-                        </option>
+                      <select
+                        name="branch"
+                        value={branch}
+                        onChange={(e) => {
+                          const next = e.target.value as Branch;
+                          setSelectedBranch(next);
+                          const allowed = Array.from(
+                            { length: BRANCHES[next].duration },
+                            (_, i) => currentAcademicYearStart() - i,
+                          );
+                          if (
+                            !allowed.includes(
+                              selectedYear ?? info.admissionYear,
+                            )
+                          )
+                            setSelectedYear(allowed[0]);
+                        }}
+                      >
+                        {BRANCH_CODES.map((code) => (
+                          <option key={code} value={code}>
+                            {branchNames[code]}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <label>
                       Admission year
-                      <select name="admissionYear">
-                        <option>{info.admissionYear}</option>
+                      <select
+                        name="admissionYear"
+                        value={selectedYear ?? info.admissionYear}
+                        onChange={(e) =>
+                          setSelectedYear(Number(e.target.value))
+                        }
+                      >
+                        {years.map((year) => (
+                          <option key={year}>{year}</option>
+                        ))}
                       </select>
                     </label>
                   </div>

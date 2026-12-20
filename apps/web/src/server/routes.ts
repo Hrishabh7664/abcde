@@ -152,7 +152,13 @@ export function withRoute<T = undefined>(
     } catch (e) {
       if (e instanceof auth.Denied)
         return json(
-          { error: { code: e.code, message: "Request denied." } },
+          {
+            error: {
+              code: e.code,
+              message: e.publicMessage ?? "Request denied.",
+              ...(e.fieldErrors ? { fieldErrors: e.fieldErrors } : {}),
+            },
+          },
           e.status,
         );
       console.error("Request unavailable");

@@ -29,7 +29,10 @@ test("College Corner: sign, comment, official response, resolve and rank", async
   await dialog.getByRole("button", { name: "Publish question" }).click();
   const card = page.locator("article").filter({ hasText: title });
   const act = (name: string) => card.getByRole("button", { name, exact: true });
-  await expect(card).toContainText("Anonymous", { timeout: 15000 });
+  await expect(card.locator("strong").first()).toHaveText(
+    /^[A-Z][a-z]+ [A-Z][a-z]+$/,
+    { timeout: 15000 },
+  );
   await expect(card).not.toContainText("Test Representative");
   await act("Add your signature").click();
   await expect(card).toContainText("1 vote");

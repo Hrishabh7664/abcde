@@ -69,15 +69,19 @@ model UserRole {
 }
 
 model StudentProfile {
-  showSgpaOnProfile Boolean @default(false)
-  userId            String  @id
-  user              User    @relation(fields: [userId], references: [id])
-  fullName          String
-  branch            String
-  admissionYear     Int
-  division          String  @db.VarChar(4)
-  bio               String?
-  avatarUrl         String?
+  secretName          String? @db.VarChar(20)
+  secretNameCollegeId String?
+  showSgpaOnProfile   Boolean @default(false)
+  userId              String  @id
+  user                User    @relation(fields: [userId], references: [id])
+  fullName            String
+  branch              String
+  admissionYear       Int
+  division            String  @db.VarChar(4)
+  bio                 String?
+  avatarUrl           String?
+
+  @@unique([secretNameCollegeId, secretName])
 }
 
 enum Visibility {
@@ -208,6 +212,7 @@ model AnonymousAlias {
   comments    Comment[]
 
   @@unique([threadKey, authorId])
+  @@unique([threadKey, displayName])
 }
 
 model Comment {

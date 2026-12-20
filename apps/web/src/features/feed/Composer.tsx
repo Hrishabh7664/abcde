@@ -1,3 +1,7 @@
+import {
+  AnonymousChoice,
+  useSecretChoice,
+} from "../../components/AnonymousChoice";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,12 +43,17 @@ export default function Composer({
     },
     shouldUnregister: true,
   });
+  const secret = useSecretChoice();
+  const anonymous = watch("isAnonymous");
   const type = watch("type") ?? "TEXT";
   const visibility = watch("visibility");
   const submit = handleSubmit(
     async (input) => {
       try {
-        const p = await api(f.publicPost, "", input);
+        const p = await api(f.publicPost, "", {
+          ...input,
+          useSecretName: !!input.isAnonymous && secret.choice,
+        });
         reset();
         setCount(2);
         setError("");
@@ -193,7 +202,11 @@ export default function Composer({
         <label>
           <input type="checkbox" {...register("isAnonymous")} /> Anonymous
         </label>
-        <button className="solid" disabled={reading || isSubmitting}>
+        {anonymous && <AnonymousChoice state={secret} />}
+        <button
+          className="solid"
+          disabled={reading || isSubmitting || (!!anonymous && secret.loading)}
+        >
           {isSubmitting ? "Posting…" : "Post"}
         </button>
       </div>

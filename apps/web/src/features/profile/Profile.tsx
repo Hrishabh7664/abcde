@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import * as schema from "@guild/shared/src/profile";
 import { branchNames } from "@guild/shared/src/branches";
+import SecretName from "./SecretName";
 import Flair from "../../components/Flair";
 export default function Profile({
   userId,
@@ -191,6 +192,7 @@ export default function Profile({
           </>
         )}
       </div>
+      {p.owner && edit && <SecretName initial={p.secretName ?? null} />}
       {error && <p role="alert">{error}</p>}
       <div className="paper">
         <h3>Activity stats</h3>

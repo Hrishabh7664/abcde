@@ -52,6 +52,15 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await page.getByLabel("Full name").fill(profile.fullName);
   await page.getByLabel("Division").fill("A");
   await expect(page.getByLabel("Branch")).toHaveValue("it");
+  const branches = page.getByLabel("Branch");
+  await expect(branches.locator("option")).toHaveCount(5);
+  for (const value of ["ce", "ecs", "aids", "mca", "it"]) {
+    await branches.selectOption(value);
+    await expect(branches).toHaveValue(value);
+    await expect(
+      page.getByLabel("Admission year").locator("option"),
+    ).toHaveCount(value === "mca" ? 2 : 4);
+  }
   await expect(page.getByLabel("Branch")).toContainText(
     "Information Technology",
   );

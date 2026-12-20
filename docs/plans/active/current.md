@@ -1,6 +1,13 @@
-# Slice 007B — Leaderboards and helpful marks
+# Pre-Phase-8 polish
 
 ## Done
+Pre-Phase-8 fixes signup branch selection, generates readable random aliases,
+puts Profile first in navigation and adds opt-in secret names under ADR-0024.
+Migration 202612200010_secret_names preserves historical alias rows.
+Tests: apps/web/tests/branches.integration.test.ts, anonymous.integration.test.ts
+and browser/anonymous.spec.ts. Phase 8a remains next.
+
+## Phase 7B
 Phase 7B implements helpful marks, SQL-ranked snapshots, verified-only academic
 badge eligibility, community scoring, additive audited awards, admin recomputation
 and the server-rendered academic/community/gaming tabs. Migration 202612200009_leaderboards.

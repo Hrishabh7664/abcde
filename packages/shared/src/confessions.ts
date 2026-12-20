@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { page, publicPost, id } from "./feed";
 export const input = z
-  .object({ body: z.string().trim().min(1).max(5000) })
+  .object({
+    body: z.string().trim().min(1).max(5000),
+    isAnonymous: z.literal(true).optional(),
+    useSecretName: z.boolean().optional(),
+  })
   .strict();
 export const query = page.extend({
   sort: z.enum(["top", "recent"]).default("top"),

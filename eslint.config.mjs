@@ -5,6 +5,7 @@ export default [
   {
     ignores: [
       "scripts/fixtures/**",
+      ".github/modernize/.runtime/**",
       "**/.next/**",
       "**/dist/**",
       "**/next-env.d.ts",

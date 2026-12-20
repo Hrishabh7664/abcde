@@ -1,3 +1,6 @@
+import { secretNameInput, secretNameResult } from "@guild/shared/src/anonymous";
+import { claim } from "./services/anonymous";
+import { getSecret } from "./repositories/anonymous";
 import * as schema from "@guild/shared/src/profile";
 import { id } from "@guild/shared/src/feed";
 import { json, withRoute } from "./routes";
@@ -47,6 +50,21 @@ export const award = withRoute(
     const key = id.safeParse((await c.params).id);
     if (!key.success) throw new Denied("NOT_FOUND", 404);
     return json(await service.award(s.user, key.data, input));
+  },
+);
+export const getSecretName = withRoute({ auth }, async (_, req, s) => {
+  owner(req, s.user);
+  return json(
+    secretNameResult.parse({
+      secretName: await getSecret(s.user.collegeId, s.user.id),
+    }),
+  );
+});
+export const secretName = withRoute(
+  { auth, schema: secretNameInput, userRateLimit: 10 },
+  async (input, req, s) => {
+    owner(req, s.user);
+    return json(secretNameResult.parse(await claim(s.user, input.secretName)));
   },
 );
 export const imports = withRoute(

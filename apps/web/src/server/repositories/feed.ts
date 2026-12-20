@@ -1,5 +1,5 @@
 import { Prisma, type Post } from "@prisma/client";
-import { randomUUID } from "node:crypto";
+import { aliasFor } from "./anonymous";
 import type { Query, Draft, Reply } from "@guild/shared/src/feed";
 export { atomic } from "./users";
 import { db } from "./users";
@@ -134,29 +134,12 @@ export async function hydrate(u: Viewer, ids: string[]) {
     }))
     .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 }
-async function aliasFor(
-  threadKey: string,
-  authorId: string,
-  anonymous: boolean,
-) {
-  if (!anonymous) return null;
-  const key = { threadKey, authorId };
-  return (
-    await db().anonymousAlias.upsert({
-      where: { threadKey_authorId: key },
-      create: {
-        ...key,
-        displayName: "Anonymous · " + randomUUID().slice(0, 8),
-      },
-      update: {},
-    })
-  ).id;
-}
 export async function publish(
   u: Viewer,
   id: string,
   input: Draft | (Omit<Draft, "type"> & { type: "CONFESSION" }),
   bytes?: Uint8Array<ArrayBuffer>,
+  secretName?: string,
 ) {
   const { userId: authorId, collegeId, branch, academicYear, division } = u;
   const { type, body, title, visibility, communityId, isAnonymous, options } =
@@ -175,7 +158,7 @@ export async function publish(
       visibility,
       communityId,
       isAnonymous,
-      aliasId: await aliasFor(id, authorId, isAnonymous),
+      aliasId: await aliasFor(id, authorId, isAnonymous, secretName),
       attachment: type === "IMAGE" ? { create: { bytes } } : undefined,
       options: options
         ? { create: options.map((label, order) => ({ label, order })) }

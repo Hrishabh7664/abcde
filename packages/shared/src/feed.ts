@@ -18,6 +18,7 @@ export const createPost = z
     visibility,
     communityId: id.optional(),
     isAnonymous: z.boolean().default(false),
+    useSecretName: z.boolean().optional(),
     options: z.array(text(100)).min(2).max(8).optional(),
     image: z
       .string()
@@ -35,6 +36,10 @@ export const createPost = z
   .refine(
     (x) => (x.visibility === "COMMUNITY") === !!x.communityId,
     "Choose a community",
+  )
+  .refine(
+    (x) => !x.useSecretName || x.isAnonymous,
+    "Secret names require anonymous posting",
   )
   .refine((x) => (x.type === "IMAGE") === !!x.image, "Select an image")
   .refine(
