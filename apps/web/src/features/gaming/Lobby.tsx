@@ -7,6 +7,7 @@ import { snapshot } from "@guild/shared/src/leaderboards";
 import type { z } from "zod";
 import Flair from "../../components/Flair";
 import { api, errorMessage } from "./api";
+import { CreateCompetition } from "./Competition";
 const icons = {
   chess: "♞",
   "2d_tanks": "▰",
@@ -14,7 +15,11 @@ const icons = {
   paperio: "▧",
   minimilitia: "✦",
 } as const;
-export default function Lobby() {
+export default function Lobby({
+  canCreateCompetition = false,
+}: {
+  canCreateCompetition?: boolean;
+}) {
   const router = useRouter(),
     createDialog = useRef<HTMLDialogElement>(null),
     joinDialog = useRef<HTMLDialogElement>(null);
@@ -111,6 +116,8 @@ export default function Lobby() {
     <section className="quad gaming-lobby">
       <div className="line gaming-actions">
         <small>Find a match with your college.</small>
+        <Link href="/gaming/competitions">Competitions</Link>
+        {canCreateCompetition && <CreateCompetition games={games} />}
         <button
           className="solid"
           disabled={loading || busy}

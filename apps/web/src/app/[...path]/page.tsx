@@ -13,6 +13,7 @@ export default async function Page({
   if (!(
     (path.length === 1 && navigation.some(([key]) => key === first)) ||
     (path.length === 2 && ["c", "u"].includes(first)) ||
+    (path.length === 2 && first === "gaming" && path[1] === "competitions") ||
     (path.length === 3 && first === "gaming")
   ))
     notFound();
@@ -23,6 +24,7 @@ export default async function Page({
     <AppShell
       path={"/" + path.join("/")}
       gamingUserId={user.current.sub}
+      gamingRoles={user.current.roles}
       gamingSocketUrl={
         process.env.REALTIME_PUBLIC_URL ||
         (process.env.NODE_ENV !== "production"

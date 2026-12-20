@@ -1,16 +1,24 @@
-# Phase 8a-S1 gaming
+# Phase 8a-S2 competition
 
 ## Done
-Gaming schema, seeds, chess engine, college-scoped rooms, realtime authority and match completion. Migration 202612200011_gaming. Competition and friendship storage prepared.
+Competition brackets, private auto-start rooms, persisted winner/loser advancement, placements, college-first-place flair and retry-safe recovery per ADR-0026. Migration 202612200012_competitions. Coverage in apps/web/tests/competition.integration.test.ts and browser/competition.spec.ts.
 
 ## Next
-Phase 8a-S2 competition. S3 enables 2D Tanks; 8b adds continuous engines.
+Phase 8a-S3 2D Tanks. Open registration deferred.
 
 ## Blockers
-Single realtime instance until shared infrastructure is provisioned.
+One realtime instance until shared infrastructure is provisioned.
 
 ## New facts
-ADR-0014 and ADR-0025 govern chess and room persistence. Disconnect grace is 30 seconds; restart abandons unfinished matches. Gaming rankings use persisted wins. Run pnpm job:leaderboards --test to refresh the isolated browser test database. Tests in packages/game-engine/src, apps/web/tests/gaming.integration.test.ts and browser/gaming.spec.ts.
+Competition Match rows are WAITING until started by realtime; terminal matches are processed separately using competitionProcessedAt. Three draws/abandonments in elimination resolve by user ID. Friend-group placements award zero badges. Startup preserves standalone Match status and closes interrupted rooms.
+
+## Phase 8a-S1 gaming
+Gaming schema, seeds, chess engine, college-scoped rooms, realtime authority and match completion. Migration 202612200011_gaming. Competition and friendship storage prepared.
+
+## S1 follow-up
+S2 competition complete in this slice; S3 enables 2D Tanks; 8b adds continuous engines.
+
+ADR-0014, ADR-0025 and ADR-0026 govern chess and room persistence. Disconnect grace is 30 seconds; restart recovery follows ADR-0026. Gaming rankings use persisted wins. Run pnpm job:leaderboards --test to refresh the isolated browser test database. Tests in packages/game-engine/src, apps/web/tests/gaming.integration.test.ts and browser/gaming.spec.ts.
 
 ## Pre-Phase-8 polish
 Pre-Phase-8 fixes signup branch selection, generates readable random aliases,

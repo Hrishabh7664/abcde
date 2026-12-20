@@ -27,7 +27,7 @@ College Corner | /corner | corner | 005 | 0007
 Tech Club | /tech-club | tech-club | 006 | 0003, [0022](docs/adr/0022-tech-club-markdown.md)
 Leaderboards | /leaderboards | leaderboards | 007 | 0008, [0023](docs/adr/0023-leaderboard-snapshots.md)
 Gaming lobby | /gaming | gaming | 008 | 0005
-Games+competition | /gaming/[game]/[roomId] | matches | 009 | 0006
+Games+competition | /gaming/[game]/[roomId], /gaming/competitions, /gaming/competitions/[id] | gaming | 009 | 0006, 0026
 Personal | /messages | personal | 010 | 0005
 Discovery | /discover | discovery | 011 | 0012
 Student profile | /u/[userId] | profile | 007, 013 | 0008
@@ -55,7 +55,7 @@ internal endpoints with a service token. Web persists then broadcasts via realti
 ## Gaming
 Pure createState, applyIntent, isTerminal and getResult live in packages/game-engine.
 Realtime decides outcomes. Web updates Match, MatchParticipant and GameStat
-in one transaction. Competition is data linked by CompetitionMatch.nextMatchId.
+in one transaction. Competition is data linked by CompetitionMatch.winnerNextMatchId and loserNextMatchId. [ADR-0026](docs/adr/0026-competition-advancement.md) governs advancement, retries, auto-start and recovery.
 The host cannot force an outcome. [ADR-0014](docs/adr/0014-chess-js.md) selects chess.js; [ADR-0025](docs/adr/0025-gaming-room-persistence.md) defines persistent rooms and single-instance realtime recovery.
 
 ## Theming

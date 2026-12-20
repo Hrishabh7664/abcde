@@ -93,6 +93,56 @@ async function prepare() {
       },
     });
     await seedLeaderboardFixtures(client, collegeId);
+    const competitionUsers = [];
+    for (const [local, fullName, password, host] of [
+      [
+        "competition.host",
+        "Competition Host",
+        "Synthetic-Competition-123",
+        true,
+      ],
+      ["competition.a", "Competition A", "Synthetic-Competition-123", false],
+      ["gaming.winner", "Gaming winner", "Synthetic-Gaming-123", false],
+      ["competition.c", "Competition C", "Synthetic-Competition-123", false],
+      ["competition.d", "Competition D", "Synthetic-Competition-123", false],
+      ["recovery.host", "Recovery Host", "Synthetic-Competition-123", true],
+      ["recovery.e", "Recovery E", "Synthetic-Competition-123", false],
+      ["recovery.f", "Recovery F", "Synthetic-Competition-123", false],
+    ] as const) {
+      const email = local + "_it_" + admissionYear + "@" + defaultDomain;
+      competitionUsers.push(
+        await client.user.upsert({
+          where: { collegeId_email: { collegeId, email } },
+          update: {},
+          create: {
+            collegeId,
+            email,
+            passwordHash: await argon2.hash(password),
+            profile: {
+              create: { admissionYear, branch: "it", division: "A", fullName },
+            },
+            roles: {
+              create: [
+                { role: "STUDENT" },
+                ...(host ? [{ role: "MAINTAINER" as const }] : []),
+              ],
+            },
+          },
+        }),
+      );
+    }
+    for (const group of [
+      competitionUsers.slice(0, 5),
+      competitionUsers.slice(5),
+    ])
+      for (const player of group.slice(1)) {
+        const [userAId, userBId] = [group[0].id, player.id].sort();
+        await client.friendship.upsert({
+          where: { userAId_userBId: { userAId, userBId } },
+          create: { userAId, userBId },
+          update: {},
+        });
+      }
   } finally {
     await client.$disconnect();
   }

@@ -4,7 +4,7 @@ import {
   currentAcademicYearStart,
 } from "@guild/shared/src/branches";
 import { db, atomic } from "./users";
-import { badgeSelect, flairs } from "./profile";
+import { badgeSelect, flairs, awardJobBadges } from "./profile";
 import { academicYearFromAdmission } from "@guild/shared/src/auth";
 import type { Row } from "@guild/shared/src/leaderboards";
 const sql = Prisma.sql;
@@ -135,27 +135,14 @@ export function recompute(collegeId: string, actorId: string) {
       if (!badgeId) throw Error("Required badge seed missing");
       return { userId: r.userId, badgeId, source: "JOB", periodKey: "" };
     });
-    const added = await db().userBadge.createManyAndReturn({
-      data: candidates,
-      skipDuplicates: true,
-    });
-    await db().auditLog.createMany({
-      data: added.map((row) => ({
-        collegeId,
-        actorId,
-        action: "BADGE_AWARDED",
-        targetType: "UserBadge",
-        targetId: row.userId + ":" + row.badgeId + ":" + row.periodKey,
-        reason: "job",
-      })),
-    });
+    const added = await awardJobBadges(collegeId, actorId, candidates, "job");
     return {
       computed: {
         academic: a.rows.filter((r) => r.board === "ACADEMIC_ALL_TIME").length,
         community: c.rows.length,
         gaming: g.length,
       },
-      badgesAwarded: added.length,
+      badgesAwarded: added,
     };
   });
 }

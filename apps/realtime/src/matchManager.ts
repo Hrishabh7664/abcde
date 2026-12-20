@@ -8,6 +8,7 @@ import {
   type Result,
 } from "@guild/shared/src/gaming";
 import { internalFetch, InternalError } from "./internal";
+import { changes } from "@guild/shared/src/competition";
 type Live = {
   roomId: string;
   matchId: string;
@@ -75,10 +76,19 @@ export class MatchManager {
       "forfeit",
     );
   }
+  async abandon(roomId: string) {
+    const live = this.get(roomId);
+    if (!live || live.pending || live.finished) return;
+    await this.finish(
+      live,
+      { winners: [], losers: [], draws: [], scores: {}, stats: {} },
+      "abandoned",
+    );
+  }
   private async finish(
     live: Live,
     outcome: MatchResult,
-    reason: "checkmate" | "draw" | "forfeit",
+    reason: "checkmate" | "draw" | "forfeit" | "abandoned",
   ) {
     if (live.pending || live.finished) return;
     live.pending = result.parse({
@@ -93,24 +103,47 @@ export class MatchManager {
     const event = live.pending;
     if (!event || live.finished) return;
     try {
-      const response = await internalFetch("/api/internal/matches/complete", {
-        matchId: live.matchId,
-        winnerUserId: event.result.winners[0],
-        draws: event.result.draws,
-        scores: event.result.scores,
-        stats: event.result.stats,
-        reason: event.reason,
-      });
-      completed.parse(response);
+      const response = await internalFetch(
+        event.reason === "abandoned"
+          ? "/api/internal/matches/abandon"
+          : "/api/internal/matches/complete",
+        event.reason === "abandoned"
+          ? { matchId: live.matchId }
+          : {
+              matchId: live.matchId,
+              winnerUserId: event.result.winners[0],
+              draws: event.result.draws,
+              scores: event.result.scores,
+              stats: event.result.stats,
+              reason: event.reason,
+            },
+      );
+      if (event.reason !== "abandoned") completed.parse(response);
+      const notification = changes
+        .nullish()
+        .parse((response as { changes?: unknown }).changes);
+      if (notification) {
+        for (const notice of notification.matchReady)
+          this.io
+            .to("user:" + notice.userId)
+            .emit("competition:match_ready", notice);
+        for (const userId of notification.recipients)
+          this.io
+            .to("user:" + userId)
+            .emit(
+              notification.completed
+                ? "competition:complete"
+                : "competition:updated",
+              { competitionId: notification.competitionId },
+            );
+      }
     } catch (error) {
       // A committed completion whose response was lost returns 409 on retry. Only the single authoritative process submits results.
       if (!(error instanceof InternalError && error.status === 409)) {
-        this.io
-          .to("room:" + live.roomId)
-          .emit("match:pending", {
-            roomId: live.roomId,
-            message: "Saving result. Retrying…",
-          });
+        this.io.to("room:" + live.roomId).emit("match:pending", {
+          roomId: live.roomId,
+          message: "Saving result. Retrying…",
+        });
         live.retry = setTimeout(() => {
           void this.persist(live);
         }, 2000);

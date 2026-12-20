@@ -1,0 +1,15 @@
+ALTER TYPE "MatchStatus" ADD VALUE 'WAITING';
+ALTER TABLE "GameRoom" ADD COLUMN "autoStart" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "isCompetitionMatch" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "GameRoom" DROP CONSTRAINT "room_code_shape";
+ALTER TABLE "GameRoom" ADD CONSTRAINT "room_code_shape" CHECK ((visibility='PUBLIC' AND code IS NULL AND NOT "isCompetitionMatch" AND NOT "autoStart") OR (visibility='PRIVATE' AND ((NOT "isCompetitionMatch" AND NOT "autoStart" AND code IS NOT NULL AND code ~ '^[A-Z0-9]{6}$') OR ("isCompetitionMatch" AND "autoStart" AND code IS NULL))));
+ALTER TABLE "Match" ADD COLUMN "competitionProcessedAt" TIMESTAMP(3);
+ALTER TABLE "CompetitionMatch" ADD COLUMN "winnerNextSlot" INTEGER, ADD COLUMN "loserNextMatchId" TEXT, ADD COLUMN "loserNextSlot" INTEGER, ADD COLUMN "playerAId" TEXT, ADD COLUMN "playerBId" TEXT, ADD COLUMN "winnerId" TEXT, ADD COLUMN "isThirdPlace" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "drawCount" INTEGER NOT NULL DEFAULT 0, ADD COLUMN "resolvedAt" TIMESTAMP(3);
+DROP INDEX "CompetitionMatch_competitionId_round_slot_key";
+CREATE UNIQUE INDEX "CompetitionMatch_competitionId_round_slot_isThirdPlace_key" ON "CompetitionMatch"("competitionId","round","slot","isThirdPlace");
+ALTER TABLE "CompetitionMatch" ADD CONSTRAINT "CompetitionMatch_loserNextMatchId_fkey" FOREIGN KEY ("loserNextMatchId") REFERENCES "CompetitionMatch"(id) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "CompetitionMatch" ADD CONSTRAINT "CompetitionMatch_playerAId_fkey" FOREIGN KEY ("playerAId") REFERENCES "User"(id) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "CompetitionMatch" ADD CONSTRAINT "CompetitionMatch_playerBId_fkey" FOREIGN KEY ("playerBId") REFERENCES "User"(id) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "CompetitionMatch" ADD CONSTRAINT "CompetitionMatch_winnerId_fkey" FOREIGN KEY ("winnerId") REFERENCES "User"(id) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "CompetitionPlacement" ADD COLUMN id TEXT NOT NULL DEFAULT gen_random_uuid()::text;
+ALTER TABLE "CompetitionPlacement" ALTER COLUMN id DROP DEFAULT;
+CREATE UNIQUE INDEX "CompetitionPlacement_id_key" ON "CompetitionPlacement"(id);

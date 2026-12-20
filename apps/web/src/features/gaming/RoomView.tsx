@@ -173,6 +173,9 @@ export default function RoomView({
   return (
     <section className="quad gaming-room">
       <Link href="/gaming">← Gaming lobby</Link>
+      {room?.isCompetitionMatch && (
+        <Link href="/gaming/competitions">Competitions</Link>
+      )}
       {error && (
         <p role="alert">
           {error}
@@ -184,7 +187,14 @@ export default function RoomView({
       {room && (
         <>
           <div className="paper">
-            <h2>{room.gameName}</h2>
+            <h2>
+              {room.isCompetitionMatch
+                ? "Competition Match: Round " +
+                  (room.competitionRound ?? "—") +
+                  " · Match " +
+                  (room.competitionSlot ?? "—")
+                : room.gameName}
+            </h2>
             <small>
               {room.visibility.toLowerCase()} room · {room.playerCount}/
               {room.capacity} players
@@ -197,7 +207,7 @@ export default function RoomView({
                 <button onClick={() => copy(room.code!)}>Copy code</button>
               </div>
             )}
-            {!terminal && (
+            {!terminal && !room.isCompetitionMatch && (
               <button
                 onClick={() =>
                   copy(
@@ -214,15 +224,18 @@ export default function RoomView({
           {terminal ? (
             <div className="paper result-card">
               <h2>
-                {room.outcome?.status === "ABANDONED"
-                  ? "Match abandoned"
-                  : result || persisted?.result
-                    ? draw
-                      ? "Draw"
-                      : won
-                        ? "You won"
-                        : "You lost"
-                    : "Room closed"}
+                {room.interrupted
+                  ? "This match was interrupted"
+                  : room.outcome?.status === "ABANDONED" ||
+                      result?.reason === "abandoned"
+                    ? "Match abandoned"
+                    : result || persisted?.result
+                      ? draw
+                        ? "Draw"
+                        : won
+                          ? "You won"
+                          : "You lost"
+                      : "Room closed"}
               </h2>
               {result?.reason === "forfeit" && (
                 <p>
@@ -235,8 +248,15 @@ export default function RoomView({
               {persisted?.result && !result && (
                 <p>Final score: {persisted.score}</p>
               )}
-              <Link href="/gaming" className="solid">
-                Back to Lobby
+              <Link
+                href={
+                  room.competitionId
+                    ? "/gaming/competitions/" + room.competitionId
+                    : "/gaming"
+                }
+                className="solid"
+              >
+                {room.competitionId ? "Back to Bracket" : "Back to Lobby"}
               </Link>
             </div>
           ) : state ? (
@@ -254,13 +274,28 @@ export default function RoomView({
                 onClick={() =>
                   action(async () => {
                     await send("room:leave", { roomId });
-                    router.push("/gaming");
+                    router.push(
+                      room.competitionId
+                        ? "/gaming/competitions/" + room.competitionId
+                        : "/gaming",
+                    );
                   })
                 }
               >
                 Leave match (forfeit)
               </button>
             </>
+          ) : room.isCompetitionMatch ? (
+            <div className="paper">
+              <p role="status">
+                {room.competitionStatus === "OPEN"
+                  ? "Competition has not started"
+                  : "Your match is ready. Waiting for opponent..."}
+              </p>
+              <Link href={"/gaming/competitions/" + room.competitionId}>
+                Back to Bracket
+              </Link>
+            </div>
           ) : (
             <div className="paper">
               <h3>Players</h3>

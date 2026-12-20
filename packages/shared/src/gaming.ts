@@ -71,6 +71,13 @@ export const room = z.object({
   members: member.array(),
   playerCount: z.number().int(),
   matchId: id.nullable(),
+  autoStart: z.boolean(),
+  isCompetitionMatch: z.boolean(),
+  competitionId: id.nullable(),
+  competitionRound: z.number().nullable(),
+  competitionSlot: z.number().nullable(),
+  competitionStatus: z.enum(["OPEN", "STARTED", "COMPLETED"]).nullable(),
+  interrupted: z.boolean(),
   outcome: z
     .object({
       status: z.enum(["COMPLETED", "ABANDONED"]),
@@ -96,7 +103,12 @@ export const roomList = z.object({
   data: room.array(),
   nextCursor: id.nullable(),
 });
-export const matchStatus = z.enum(["IN_PROGRESS", "COMPLETED", "ABANDONED"]);
+export const matchStatus = z.enum([
+  "WAITING",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "ABANDONED",
+]);
 export const history = z.object({
   data: z.array(
     z.object({

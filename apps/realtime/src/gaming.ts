@@ -15,6 +15,7 @@ export function attachGaming(io: Server, graceMs = 30000) {
   const rooms = new RoomManager(),
     matches = new MatchManager(io);
   const grace = new Map<string, ReturnType<typeof setTimeout>>();
+  const expired = new Set<string>();
   const key = (roomId: string, userId: string) => roomId + ":" + userId;
   function roomUpdate(room: s.Room) {
     rooms.rooms.set(room.id, room);
@@ -25,6 +26,7 @@ export function attachGaming(io: Server, graceMs = 30000) {
       timer = grace.get(k);
     if (timer) clearTimeout(timer);
     grace.delete(k);
+    expired.delete(k);
   }
   async function departure(roomId: string, userId: string) {
     const live = matches.get(roomId);
@@ -88,7 +90,7 @@ export function attachGaming(io: Server, graceMs = 30000) {
         await internalFetch("/api/internal/gaming/join", input, access),
       );
       return rooms.serialize(initial.id, async () => {
-        const room = s.room.parse(
+        let room = s.room.parse(
           await internalFetch(
             "/api/internal/gaming/join",
             { roomId: initial.id },
@@ -107,14 +109,47 @@ export function attachGaming(io: Server, graceMs = 30000) {
         rooms.attach(room.id, userId, socket.id);
         roomUpdate(room);
         const member = room.members.find((m) => m.userId === userId);
-        socket
-          .to("room:" + room.id)
-          .emit("room:member_joined", {
-            roomId: room.id,
-            userId,
-            name: member?.name,
-          });
+        socket.to("room:" + room.id).emit("room:member_joined", {
+          roomId: room.id,
+          userId,
+          name: member?.name,
+        });
+        if (
+          room.autoStart &&
+          room.status === "WAITING" &&
+          room.members.every((m) => rooms.connected(room.id, m.userId))
+        ) {
+          const response = startResponse.parse(
+            await internalFetch(
+              "/api/internal/gaming/start",
+              { roomId: room.id },
+              access,
+            ),
+          );
+          room = response.room;
+          roomUpdate(room);
+          matches.broadcast(
+            matches.start(room.id, response.matchId, response.players),
+          );
+        }
         const live = matches.get(room.id);
+        if (
+          room.isCompetitionMatch &&
+          live &&
+          !live.finished &&
+          !live.pending
+        ) {
+          const absent = live.state.players.find(
+            (p) =>
+              p.userId !== userId &&
+              !rooms.connected(room.id, p.userId) &&
+              expired.has(key(room.id, p.userId)),
+          );
+          if (absent) {
+            expired.delete(key(room.id, absent.userId));
+            await matches.forfeit(room.id, absent.userId);
+          }
+        }
         if (live) {
           socket.emit("match:state", matches.payload(live));
           if (live.finished) socket.emit("match:end", live.finished);
@@ -199,8 +234,23 @@ export function attachGaming(io: Server, graceMs = 30000) {
                 grace.delete(k);
                 void rooms
                   .serialize(roomId, async () => {
-                    if (!rooms.connected(roomId, userId))
-                      await matches.forfeit(roomId, userId);
+                    if (rooms.connected(roomId, userId)) return;
+                    const known = rooms.rooms.get(roomId);
+                    if (known?.isCompetitionMatch) {
+                      const peer = live.state.players.find(
+                        (p) => p.userId !== userId,
+                      )!;
+                      if (!rooms.connected(roomId, peer.userId)) {
+                        if (grace.has(key(roomId, peer.userId))) {
+                          expired.add(k);
+                          return;
+                        }
+                        expired.delete(key(roomId, peer.userId));
+                        await matches.abandon(roomId);
+                        return;
+                      }
+                    }
+                    await matches.forfeit(roomId, userId);
                   })
                   .catch(() => {});
               }, graceMs);

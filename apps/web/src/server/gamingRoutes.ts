@@ -83,6 +83,10 @@ export const complete = withRoute(
   { internal, schema: s.complete },
   async (input) => json(await service.complete(input)),
 );
+export const abandon = withRoute(
+  { internal, schema: s.complete.pick({ matchId: true }) },
+  async (input) => json(await service.abandon(input.matchId)),
+);
 export const recover = withRoute({ internal }, async () =>
   json(await service.recover()),
 );

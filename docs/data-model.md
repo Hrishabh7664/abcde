@@ -70,7 +70,8 @@ TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). Colle
 - RoomMember(roomId,userId,team?,ready,joinedAt,leftAt?) uses a composite PK. Active membership has null leftAt.
 - Match(id,roomId,gameId,competitionId?,status,winnerUserId?,winnerTeam?,startedAt,endedAt?,reason?). One active match per room. MatchParticipant(matchId,userId,team?,score,result?,stats) has composite PK. Pending results are null.
 - GameStat(userId,gameId,played,wins,losses,draws,highScore,updatedAt) uses composite PK. Completion updates match, participants, stats and room together. Draw scores persist as integer zero; engine scores remain 0.5.
-- Competition(id,collegeId,gameId,format,status,createdById,scope,createdAt), CompetitionMatch(id,competitionId,round,matchId?,nextMatchId?,slot) unique round/slot per competition; CompetitionPlacement(competitionId,userId,place) keyed by competition/user. Schema only until S2.
+- Competition(id,collegeId,gameId,format,status,createdById,scope,createdAt); CompetitionMatch(id,competitionId,round,slot,isThirdPlace,matchId?,winnerNextMatchId? (physical nextMatchId),winnerNextSlot?,loserNextMatchId?,loserNextSlot?,playerAId?,playerBId?,winnerId?,drawCount default 0,resolvedAt?) unique competition/round/slot/isThirdPlace. CompetitionPlacement(id unique,competitionId,userId,place) keyed by competition/user; place is 1–3 and not unique. ADR-0026 defines byes, draws and standings.
+- GameRoom adds autoStart and isCompetitionMatch (false by default); code-less private rooms require both flags and fixed participants. Match gains WAITING status and competitionProcessedAt nullable; only active matches can finish, and the separate advancement transaction marks the terminal match processed.
 - FriendRequest(id,fromUserId,toUserId,status,createdAt) unique directional pair; Friendship(userAId,userBId,createdAt) ordered composite PK. Scope accepted friends by college. See ADR-0025.
 
 ## Later phases

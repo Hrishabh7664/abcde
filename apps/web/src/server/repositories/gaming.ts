@@ -27,6 +27,9 @@ const include = {
       status: true,
       winnerUserId: true,
       reason: true,
+      competitionId: true,
+      competition: { select: { status: true } },
+      competitionMatch: { select: { round: true, slot: true } },
       participants: { select: { userId: true, result: true, score: true } },
     },
   },
@@ -60,8 +63,18 @@ export function dto(row: RoomRow, viewerId?: string) {
     members,
     playerCount: members.length,
     matchId: row.matches[0]?.id ?? null,
+    autoStart: row.autoStart,
+    isCompetitionMatch: row.isCompetitionMatch,
+    competitionId: row.matches[0]?.competitionId ?? null,
+    competitionRound: row.matches[0]?.competitionMatch?.round ?? null,
+    competitionSlot: row.matches[0]?.competitionMatch?.slot ?? null,
+    competitionStatus: row.matches[0]?.competition?.status ?? null,
+    interrupted:
+      row.status === "CLOSED" && row.matches[0]?.status === "IN_PROGRESS",
     outcome:
-      row.matches[0] && row.matches[0].status !== "IN_PROGRESS"
+      row.matches[0] &&
+      (row.matches[0].status === "COMPLETED" ||
+        row.matches[0].status === "ABANDONED")
         ? {
             status: row.matches[0].status,
             winnerUserId: row.matches[0].winnerUserId,
@@ -181,6 +194,30 @@ export async function leave(row: RoomRow, userId: string) {
     });
 }
 export async function start(row: RoomRow) {
+  if (row.isCompetitionMatch) {
+    const scheduled = row.matches[0];
+    if (
+      !scheduled ||
+      scheduled.status !== "WAITING" ||
+      scheduled.competition?.status !== "STARTED"
+    )
+      throw Error("Competition match unavailable");
+    const match = await db().match.update({
+      where: { id: scheduled.id },
+      data: { status: "IN_PROGRESS", startedAt: new Date() },
+      include: { participants: true },
+    });
+    await db().gameRoom.update({
+      where: { id: row.id },
+      data: { status: "IN_PROGRESS" },
+    });
+    return {
+      matchId: match.id,
+      players: [...match.participants]
+        .sort((a, b) => (a.team === "w" ? -1 : b.team === "w" ? 1 : 0))
+        .map((p) => ({ userId: p.userId })),
+    };
+  }
   const members = [...row.members].sort(
     (a, b) =>
       Number(b.userId === row.hostId) - Number(a.userId === row.hostId) ||
@@ -221,7 +258,13 @@ export async function games(collegeId: string) {
     by: ["roomId"],
     where: {
       leftAt: null,
-      room: { collegeId, status: { in: ["WAITING", "IN_PROGRESS"] } },
+      room: {
+        collegeId,
+        OR: [
+          { status: "IN_PROGRESS" },
+          { status: "WAITING", isCompetitionMatch: false },
+        ],
+      },
     },
     _count: true,
   });
@@ -301,7 +344,8 @@ export function complete(input: Complete) {
       where: { id: input.matchId },
       include: { participants: true, room: true, game: true },
     });
-    if (match.status !== "IN_PROGRESS") return "conflict";
+    if (match.status !== "IN_PROGRESS" || match.room.status !== "IN_PROGRESS")
+      return "conflict";
     const ids = match.participants.map((p) => p.userId).sort(),
       keys = Object.keys(input.scores).sort(),
       draws = input.draws ?? [];
@@ -381,22 +425,46 @@ export function complete(input: Complete) {
     return "ok";
   });
 }
-export async function recover() {
+export async function abandonCompetition(matchId: string) {
   return atomic(async () => {
-    const pending = await db().match.findMany({
-      where: { status: "IN_PROGRESS" },
-      select: { id: true, roomId: true },
-    });
-    await db().match.updateMany({
-      where: { id: { in: pending.map((m) => m.id) }, status: "IN_PROGRESS" },
+    await db().$queryRaw`SELECT id FROM "Match" WHERE id=${matchId} FOR UPDATE`;
+    const m = await db().match.findUnique({ where: { id: matchId } });
+    if (!m?.competitionId) return false;
+    if (m.status === "ABANDONED") return true;
+    if (m.status !== "IN_PROGRESS") return false;
+    await db().match.update({
+      where: { id: m.id },
       data: { status: "ABANDONED", endedAt: new Date(), reason: "abandoned" },
     });
-    await db().gameRoom.updateMany({
-      where: {
-        id: { in: pending.map((m) => m.roomId) },
-        status: "IN_PROGRESS",
-      },
+    await db().gameRoom.update({
+      where: { id: m.roomId },
       data: { status: "CLOSED" },
     });
+    return true;
   });
+}
+export async function recover() {
+  const pending = await db().match.findMany({
+    where: { status: "IN_PROGRESS", room: { status: "IN_PROGRESS" } },
+    select: { id: true, roomId: true, competitionId: true },
+  });
+  for (const m of pending) {
+    if (m.competitionId) await abandonCompetition(m.id);
+    else
+      await db().gameRoom.updateMany({
+        where: { id: m.roomId, status: "IN_PROGRESS" },
+        data: { status: "CLOSED" },
+      });
+  }
+}
+export async function completionPending(matchId: string) {
+  return !!(await db().match.findFirst({
+    where: {
+      id: matchId,
+      competitionId: { not: null },
+      competitionProcessedAt: null,
+      status: "COMPLETED",
+    },
+    select: { id: true },
+  }));
 }

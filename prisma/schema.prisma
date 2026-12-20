@@ -38,6 +38,9 @@ model User {
   gameStats              GameStat[]
   competitions           Competition[]
   competitionPlacements  CompetitionPlacement[]
+  competitionPlayerA     CompetitionMatch[]         @relation("BracketPlayerA")
+  competitionPlayerB     CompetitionMatch[]         @relation("BracketPlayerB")
+  competitionVictories   CompetitionMatch[]         @relation("BracketWinner")
   sentFriendRequests     FriendRequest[]            @relation("FriendFrom")
   receivedFriendRequests FriendRequest[]            @relation("FriendTo")
   friendsA               Friendship[]               @relation("FriendA")
@@ -455,6 +458,7 @@ enum MatchStatus {
   IN_PROGRESS
   COMPLETED
   ABANDONED
+  WAITING
 }
 
 enum MatchResult {
@@ -502,21 +506,23 @@ model Game {
 }
 
 model GameRoom {
-  id         String         @id @default(cuid())
-  collegeId  String
-  college    College        @relation(fields: [collegeId], references: [id])
-  gameId     String
-  game       Game           @relation(fields: [gameId], references: [id])
-  hostId     String
-  host       User           @relation(fields: [hostId], references: [id])
-  code       String?        @db.VarChar(6)
-  visibility RoomVisibility
-  capacity   Int
-  status     RoomStatus     @default(WAITING)
-  settings   Json
-  createdAt  DateTime       @default(now())
-  members    RoomMember[]
-  matches    Match[]
+  id                 String         @id @default(cuid())
+  collegeId          String
+  college            College        @relation(fields: [collegeId], references: [id])
+  gameId             String
+  game               Game           @relation(fields: [gameId], references: [id])
+  hostId             String
+  host               User           @relation(fields: [hostId], references: [id])
+  code               String?        @db.VarChar(6)
+  visibility         RoomVisibility
+  capacity           Int
+  status             RoomStatus     @default(WAITING)
+  settings           Json
+  autoStart          Boolean        @default(false)
+  isCompetitionMatch Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  members            RoomMember[]
+  matches            Match[]
 
   @@index([collegeId, gameId, status, visibility, createdAt])
 }
@@ -536,22 +542,23 @@ model RoomMember {
 }
 
 model Match {
-  id               String             @id @default(cuid())
-  roomId           String
-  room             GameRoom           @relation(fields: [roomId], references: [id])
-  gameId           String
-  game             Game               @relation(fields: [gameId], references: [id])
-  competitionId    String?
-  competition      Competition?       @relation(fields: [competitionId], references: [id])
-  status           MatchStatus        @default(IN_PROGRESS)
-  winnerUserId     String?
-  winner           User?              @relation("MatchWinner", fields: [winnerUserId], references: [id])
-  winnerTeam       String?
-  startedAt        DateTime           @default(now())
-  endedAt          DateTime?
-  reason           String?
-  participants     MatchParticipant[]
-  competitionMatch CompetitionMatch?
+  id                     String             @id @default(cuid())
+  roomId                 String
+  room                   GameRoom           @relation(fields: [roomId], references: [id])
+  gameId                 String
+  game                   Game               @relation(fields: [gameId], references: [id])
+  competitionId          String?
+  competition            Competition?       @relation(fields: [competitionId], references: [id])
+  status                 MatchStatus        @default(IN_PROGRESS)
+  winnerUserId           String?
+  winner                 User?              @relation("MatchWinner", fields: [winnerUserId], references: [id])
+  winnerTeam             String?
+  startedAt              DateTime           @default(now())
+  endedAt                DateTime?
+  reason                 String?
+  competitionProcessedAt DateTime?
+  participants           MatchParticipant[]
+  competitionMatch       CompetitionMatch?
 
   @@index([roomId, status])
 }
@@ -603,21 +610,36 @@ model Competition {
 }
 
 model CompetitionMatch {
-  id              String             @id @default(cuid())
-  competitionId   String
-  competition     Competition        @relation(fields: [competitionId], references: [id])
-  round           Int
-  matchId         String?            @unique
-  match           Match?             @relation(fields: [matchId], references: [id])
-  nextMatchId     String?
-  nextMatch       CompetitionMatch?  @relation("Bracket", fields: [nextMatchId], references: [id])
-  previousMatches CompetitionMatch[] @relation("Bracket")
-  slot            Int
+  id                   String             @id @default(cuid())
+  competitionId        String
+  competition          Competition        @relation(fields: [competitionId], references: [id])
+  round                Int
+  matchId              String?            @unique
+  match                Match?             @relation(fields: [matchId], references: [id])
+  winnerNextMatchId    String?            @map("nextMatchId")
+  winnerNextMatch      CompetitionMatch?  @relation("Bracket", fields: [winnerNextMatchId], references: [id])
+  previousMatches      CompetitionMatch[] @relation("Bracket")
+  winnerNextSlot       Int?
+  loserNextMatchId     String?
+  loserNextMatch       CompetitionMatch?  @relation("LoserBracket", fields: [loserNextMatchId], references: [id])
+  previousLoserMatches CompetitionMatch[] @relation("LoserBracket")
+  loserNextSlot        Int?
+  playerAId            String?
+  playerA              User?              @relation("BracketPlayerA", fields: [playerAId], references: [id])
+  playerBId            String?
+  playerB              User?              @relation("BracketPlayerB", fields: [playerBId], references: [id])
+  winnerId             String?
+  winner               User?              @relation("BracketWinner", fields: [winnerId], references: [id])
+  isThirdPlace         Boolean            @default(false)
+  drawCount            Int                @default(0)
+  resolvedAt           DateTime?
+  slot                 Int
 
-  @@unique([competitionId, round, slot])
+  @@unique([competitionId, round, slot, isThirdPlace])
 }
 
 model CompetitionPlacement {
+  id            String      @unique @default(cuid())
   competitionId String
   competition   Competition @relation(fields: [competitionId], references: [id])
   userId        String

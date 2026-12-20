@@ -3,6 +3,8 @@ import * as repo from "../repositories/gaming";
 import { atomic, type Account } from "../repositories/users";
 import { listAcceptedFriends } from "./friends";
 import { Denied } from "./auth";
+import { onCompetitionMatchComplete } from "./competition";
+import { terminalWork } from "../repositories/competition";
 function missing(): never {
   throw new Denied("NOT_FOUND", 404);
 }
@@ -66,7 +68,10 @@ export async function lookup(user: Account, code: string) {
 async function enter(user: Account, row: repo.RoomRow, byCode: boolean) {
   if (!row.game.available || row.game.key !== "chess")
     invalid("Game unavailable");
+  if (row.isCompetitionMatch && row.matches[0]?.competition?.status === "OPEN")
+    invalid("Competition has not started");
   if (isMember(row, user.id)) return view(row, user.id);
+  if (row.isCompetitionMatch) missing();
   if (row.status !== "WAITING") invalid("Room is no longer waiting");
   if (row.visibility === "PRIVATE" && !byCode) missing();
   if (row.members.length >= row.capacity) invalid("Room is full");
@@ -123,7 +128,8 @@ export function ready(user: Account, id: string, ready: boolean) {
   return atomic(async () => {
     const row = await repo.lock(user.collegeId, id);
     if (!row || !isMember(row, user.id)) missing();
-    if (row.status !== "WAITING") invalid("Room has started");
+    if (row.status !== "WAITING" || row.isCompetitionMatch)
+      invalid("Room readiness cannot be changed");
     await repo.ready(id, user.id, ready);
     return view(await repo.find(user.collegeId, id), user.id);
   });
@@ -132,7 +138,9 @@ export function start(user: Account, id: string) {
   return atomic(async () => {
     const row = await repo.lock(user.collegeId, id);
     if (!row || !isMember(row, user.id)) missing();
-    if (row.hostId !== user.id) forbidden();
+    if (!row.autoStart && row.hostId !== user.id) forbidden();
+    if (row.autoStart && row.matches[0]?.competition?.status !== "STARTED")
+      invalid("Competition has not started");
     if (
       row.status !== "WAITING" ||
       !row.game.available ||
@@ -158,7 +166,8 @@ export function offline(id: string, userId: string) {
     if (!row || !isMember(row, userId))
       return s.leaveResult.parse({ roomId: id, closed: true, room: null });
     if (row.status === "IN_PROGRESS") invalid("Match is in progress");
-    if (row.status === "WAITING") await repo.leave(row, userId);
+    if (row.status === "WAITING" && !row.isCompetitionMatch)
+      await repo.leave(row, userId);
     const updated = await repo.find(initial.collegeId, id);
     return s.leaveResult.parse({
       roomId: id,
@@ -198,11 +207,40 @@ export async function presence(user: Account) {
 export async function complete(input: s.Complete) {
   const result = await repo.complete(input);
   if (result === "missing") missing();
-  if (result === "conflict") throw new Denied("CONFLICT", 409);
   if (result === "invalid") invalid("Invalid match result");
-  return s.completed.parse({ matchId: input.matchId, status: "COMPLETED" });
+  if (result === "conflict" && !(await repo.completionPending(input.matchId)))
+    throw new Denied("CONFLICT", 409);
+  const changes = await advance(input.matchId);
+  if (result === "conflict" && !changes) throw new Denied("CONFLICT", 409);
+  return {
+    ...s.completed.parse({ matchId: input.matchId, status: "COMPLETED" }),
+    changes,
+  };
+}
+async function advance(matchId: string) {
+  try {
+    return await onCompetitionMatchComplete(matchId);
+  } catch {
+    console.error("Competition advancement failed", { matchId });
+    throw new Denied("AUTH_INVALID", 500, "Competition advancement failed.");
+  }
+}
+export async function abandon(matchId: string) {
+  if (!(await repo.abandonCompetition(matchId)))
+    throw new Denied("CONFLICT", 409);
+  return { changes: await advance(matchId) };
 }
 export async function recover() {
   await repo.recover();
+  for (const m of await terminalWork()) {
+    const changes = await advance(m.id);
+    if (changes && m.status === "ABANDONED")
+      console.warn("Competition match recovered", {
+        matchId: m.id,
+        competitionId: m.competitionId,
+        abandonedAt: m.endedAt,
+        drawCount: (m.competitionMatch?.drawCount ?? 0) + 1,
+      });
+  }
   return { ok: true };
 }

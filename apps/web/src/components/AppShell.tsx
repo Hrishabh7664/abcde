@@ -11,6 +11,7 @@ import Corner from "../features/corner/Corner";
 import Thread from "../features/feed/Thread";
 import dynamic from "next/dynamic";
 const GamingLobby = dynamic(() => import("../features/gaming/Lobby"));
+const Competitions = dynamic(() => import("../features/gaming/Competition"));
 const GamingRoom = dynamic(() => import("../features/gaming/RoomView"));
 const TechClub = dynamic(() => import("../features/tech-club/TechClub"));
 import Profile from "../features/profile/Profile";
@@ -20,11 +21,13 @@ export default function AppShell({
   children,
   gamingUserId,
   gamingSocketUrl,
+  gamingRoles = [],
 }: {
   path: string;
   children?: ReactNode;
   gamingUserId?: string;
   gamingSocketUrl?: string;
+  gamingRoles?: string[];
 }) {
   const [error, setError] = useState(false);
   const active = path.split("/")[1];
@@ -121,7 +124,15 @@ export default function AppShell({
         )}
         {active === "feed" && <Feed />}
         {active === "gaming" &&
-          (path.split("/").length === 4 && gamingUserId ? (
+          (path.split("/")[2] === "competitions" && gamingUserId ? (
+            <Competitions
+              key={path}
+              competitionId={path.split("/")[3]}
+              userId={gamingUserId}
+              isAdmin={gamingRoles.includes("ADMIN")}
+              socketUrl={gamingSocketUrl}
+            />
+          ) : path.split("/").length === 4 && gamingUserId ? (
             <GamingRoom
               key={path}
               roomId={path.split("/")[3]}
@@ -130,7 +141,11 @@ export default function AppShell({
               socketUrl={gamingSocketUrl}
             />
           ) : (
-            <GamingLobby />
+            <GamingLobby
+              canCreateCompetition={gamingRoles.some(
+                (r) => r === "ADMIN" || r === "MAINTAINER",
+              )}
+            />
           ))}
         {children}
       </main>
