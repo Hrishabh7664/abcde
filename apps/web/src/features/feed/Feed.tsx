@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import * as f from "@campus/shared/src/feed";
 import { api, message } from "./api";
 import Composer from "./Composer";
 import Card from "./Card";
 export default function Feed() {
+  const router = useRouter();
   const [result, setResult] = useState<z.infer<typeof f.feed>>(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true);
@@ -133,7 +135,14 @@ export default function Feed() {
           {!search && !saved && (
             <Composer
               groups={result?.communities ?? []}
-              done={() => {
+              done={(post) => {
+                const g = result?.communities.find(
+                  (g) => g.id === post.communityId,
+                );
+                if (g) {
+                  router.push("/c/" + g.slug);
+                  return;
+                }
                 order("new");
                 filter("college");
                 reset();

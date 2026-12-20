@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { navigation, sectionForPath } from "../lib/sections";
 import Feed from "../features/feed/Feed";
+import { Community, Communities } from "../features/communities/Communities";
+import CommunityFeed from "../features/feed/CommunityFeed";
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
@@ -31,7 +33,11 @@ export default function AppShell({ path }: { path: string }) {
           <Link
             key={slug}
             href={"/" + slug}
-            aria-current={active === slug ? "page" : undefined}
+            aria-current={
+              (active === "c" ? "communities" : active) === slug
+                ? "page"
+                : undefined
+            }
           >
             {label}
           </Link>
@@ -40,7 +46,13 @@ export default function AppShell({ path }: { path: string }) {
       <main>
         {error && <p role="alert">Sign-out failed. Try again.</p>}
         <p className="kicker">TSDCEM / CampusHub</p>
-        <h1>{title}</h1>
+        {active !== "c" && <h1>{title}</h1>}
+        {active === "communities" && <Communities />}
+        {active === "c" && (
+          <Community key={path} slug={path.split("/")[2]}>
+            {(g) => <CommunityFeed group={g} />}
+          </Community>
+        )}
         {active === "feed" && <Feed />}
       </main>
     </div>

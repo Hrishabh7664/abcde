@@ -10,3 +10,83 @@
   --shadow: 0 12px 36px #0001;
   --font-display: Georgia, serif;
 }
+.shell[data-section="communities"] main {
+  min-width: 0;
+  width: min(100%, 950px);
+  margin-inline: auto;
+  padding: 38px clamp(16px, 4vw, 64px) 110px;
+}
+.shell[data-section="communities"] nav {
+  z-index: 2;
+}
+.shell[data-section="communities"] h1 {
+  font-size: clamp(36px, 5vw, 76px);
+  overflow-wrap: anywhere;
+}
+.clubs .club-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+}
+.clubs .club {
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  align-content: start;
+  min-height: 210px;
+  transition: transform 0.15s;
+}
+.clubs .club:hover {
+  transform: translateY(-3px);
+}
+.clubs .club::after {
+  content: "";
+  width: 110px;
+  height: 110px;
+  position: absolute;
+  bottom: -48px;
+  right: -25px;
+  border: 16px double var(--accent);
+  border-radius: 50%;
+  opacity: 0.16;
+}
+.clubs .club:nth-child(even)::after {
+  border-radius: 20px;
+  transform: rotate(25deg);
+}
+.clubs h3 {
+  font: 600 27px/1.1 var(--font-display);
+}
+.clubs .club p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clubs .club strong {
+  color: var(--accent);
+  align-self: end;
+}
+.clubs .club-hero {
+  padding: clamp(20px, 4vw, 46px);
+  background:
+    radial-gradient(circle at 92% 0%, #ffc783 0 13%, transparent 13.3%),
+    linear-gradient(110deg, var(--bg-elevated), #ffdbb7);
+}
+.clubs .club-hero h1 {
+  margin: 0;
+}
+.clubs .club-hero .solid {
+  margin: 0;
+}
+.clubs dialog {
+  width: min(94vw, 510px);
+}
+.clubs dialog label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.clubs .moderate {
+  margin: 8px 12px;
+  font-size: 14px;
+}

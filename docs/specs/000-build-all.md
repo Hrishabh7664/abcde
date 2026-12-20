@@ -569,7 +569,9 @@ from this prompt:
   3. anonymous post hides author in API response and DOM
   4. join + create community
   5. DM + group + friend search/accept
-  6. private room code + full match + stats persist
+  6. private room code + full match (chess) + stats persist
+  6b. 2d_tanks match → both clients see movement within 200ms → result persists
+  6c. slither 4-player round → smooth canvas movement → result persists
   7. competition: 4 players → 2 semis → final + 3rd place → top 3 recorded
   8. report → moderator marks actioned → AuditLog row exists
   9. Tech Club: student denied, maintainer allowed
@@ -644,7 +646,13 @@ Leaderboards and flairs
     and profile
 
 Gaming
-[ ] Five playable games: chess, checkers, connect_four, tic_tac_toe, quiz_duel
+[ ] Five playable games at launch: chess, 2d_tanks, slither, paperio
+    (four engines), plus minimilitia "Coming soon" card
+[ ] 2d_tanks control scheme matches the confirmed spec in Phase 8a4
+[ ] Two engine interfaces: turn-based (chess) and continuous
+    (2d_tanks, slither, paperio)
+[ ] Removed games (checkers, connect_four, tic_tac_toe, quiz_duel) have no
+    remaining code, tables, or seeds
 [ ] Public matchmaking, private rooms with codes, friend invitations, room
     capacity limits, host starts
 [ ] Server is the only authority for match state and results (S7); forged

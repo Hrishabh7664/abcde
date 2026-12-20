@@ -44,6 +44,7 @@ model User {
   aliases         AnonymousAlias[]
   reports         Report[]
   memberships     CommunityMember[]
+  ownedGroups     Community[]
 
   @@unique([collegeId, email])
 }
@@ -95,23 +96,51 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum CommunityKind {
+  ACADEMIC
+  BRANCH
+  YEAR
+  DIVISION
+  PUBLIC
+  TECH_CLUB
+}
+
+enum CommunityVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum CommunityRole {
+  OWNER
+  MEMBER
+}
+
 model Community {
-  id        String            @id @default(cuid())
-  collegeId String
-  college   College           @relation(fields: [collegeId], references: [id])
-  name      String
-  slug      String
-  members   CommunityMember[]
-  posts     Post[]
+  kind        CommunityKind       @default(PUBLIC)
+  description String              @default("")
+  visibility  CommunityVisibility @default(PRIVATE)
+  isAutoJoin  Boolean             @default(false)
+  createdById String?
+  creator     User?               @relation(fields: [createdById], references: [id])
+  id          String              @id @default(cuid())
+  collegeId   String
+  college     College             @relation(fields: [collegeId], references: [id])
+  name        String
+  slug        String
+  members     CommunityMember[]
+  posts       Post[]
 
   @@unique([collegeId, slug])
 }
 
 model CommunityMember {
+  role        CommunityRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+  leftAt      DateTime?
   communityId String
-  community   Community @relation(fields: [communityId], references: [id])
+  community   Community     @relation(fields: [communityId], references: [id])
   userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  user        User          @relation(fields: [userId], references: [id])
 
   @@id([communityId, userId])
 }

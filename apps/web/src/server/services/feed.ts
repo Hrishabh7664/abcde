@@ -6,6 +6,7 @@ import * as f from "@campus/shared/src/feed";
 import * as repo from "../repositories/feed";
 import type { Viewer } from "../repositories/feed";
 import type { Account } from "../repositories/users";
+import { list as directory } from "./communities";
 import { Denied } from "./auth";
 import * as media from "./media";
 
@@ -94,9 +95,14 @@ function paginate<T extends { id: string }>(rows: T[], limit: number) {
   const data = rows.slice(0, limit);
   return { data, nextCursor: rows.length > limit ? data[limit - 1].id : null };
 }
-export async function list(user: Account, q: f.Query) {
+export async function list(user: Account, q: f.Query, communityId?: string) {
   const { viewer, communities } = await audience(user);
-  const { data, nextCursor } = paginate(await repo.ranked(viewer, q), q.limit);
+  if (communityId && !viewer.groups.includes(communityId))
+    throw new Denied("NOT_FOUND", 404);
+  const { data, nextCursor } = paginate(
+    await repo.ranked(viewer, q, communityId),
+    q.limit,
+  );
   const posts = await repo.hydrate(
     viewer,
     data.map((p) => p.id),
@@ -105,7 +111,9 @@ export async function list(user: Account, q: f.Query) {
   return f.feed.parse({
     data: posts.map((p) => toPublicPost(p, viewer)),
     nextCursor,
-    communities,
+    communities: q.q
+      ? (await directory(user, { q: q.q, limit: 20 })).data
+      : communities,
     people: people.map((p) => ({ id: p.userId, name: p.fullName })),
   });
 }
@@ -118,6 +126,11 @@ export async function publish(user: Account, input: f.Draft) {
   const id = randomUUID();
   const bytes = input.image ? await media.prepare(id, input.image) : undefined;
   return repo.atomic(async () => {
+    if (
+      input.communityId &&
+      !(await repo.lockMembership(viewer, input.communityId))
+    )
+      throw new Denied("FORBIDDEN", 403);
     await repo.publish(viewer, id, input, bytes);
     return view(viewer, id);
   });
@@ -132,6 +145,12 @@ async function scoped<T>(
     const { viewer } = await audience(user);
     const row = await repo.visible(viewer, id, lock);
     if (!row || !canView(viewer, row)) throw new Denied("NOT_FOUND", 404);
+    if (
+      lock &&
+      row.communityId &&
+      !(await repo.lockMembership(viewer, row.communityId))
+    )
+      throw new Denied("NOT_FOUND", 404);
     return action(viewer);
   });
 }

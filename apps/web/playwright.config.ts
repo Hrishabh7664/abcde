@@ -23,6 +23,8 @@ export default defineConfig({
       PORT: "3217",
       REALTIME_PORT: "4217",
       CAMPUS_E2E: "true",
+      // The isolated test server simulates a proxy so separate students have independent quotas.
+      TRUST_PROXY: "true",
       WEB_URL: baseURL,
       ALLOWED_EMAIL_DOMAIN: "tsdcem.ac.in",
     },

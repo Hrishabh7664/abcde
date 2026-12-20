@@ -1,4 +1,9 @@
 import { PrismaClient } from "@prisma/client";
+import {
+  academicGroups,
+  enroll,
+} from "../apps/web/src/server/repositories/enrollment";
+import { BRANCH_CODES } from "../packages/shared/src/branches";
 import argon2 from "argon2";
 import {
   currentAcademicYearStart,
@@ -48,34 +53,52 @@ async function seed() {
     throw Error("Use distinct synthetic accounts");
   const db = new PrismaClient();
   try {
-    await db.$transaction(async (tx) => {
-      const college = await tx.college.upsert({
-        where: { emailDomain },
-        create: { emailDomain, name: "TSDCEM" },
-        update: {},
-      });
-      for (const { email, profile, passwordHash, role } of entries) {
-        const collegeId = college.id;
-        const existing = await tx.user.findUnique({
-          where: { collegeId_email: { collegeId, email } },
-          include: { roles: true },
+    await db.$transaction(
+      async (tx) => {
+        const college = await tx.college.upsert({
+          where: { emailDomain },
+          create: { emailDomain, name: "TSDCEM" },
+          update: {},
         });
-        if (existing) {
-          if (!existing.roles.some((item) => item.role === role))
-            throw Error("Refusing to elevate existing user");
-          continue;
+        await tx.community.createMany({
+          data: BRANCH_CODES.flatMap((branch) =>
+            academicGroups({
+              branch,
+              admissionYear: currentAcademicYearStart(),
+              division: "A",
+            }).map((g) => ({ ...g, collegeId: college.id })),
+          ),
+          skipDuplicates: true,
+        });
+        for (const { email, profile, passwordHash, role } of entries) {
+          const collegeId = college.id;
+          const existing = await tx.user.findUnique({
+            where: { collegeId_email: { collegeId, email } },
+            include: { roles: true },
+          });
+          if (existing) {
+            if (!existing.roles.some((item) => item.role === role))
+              throw Error("Refusing to elevate existing user");
+            continue;
+          }
+          await tx.user.create({
+            data: {
+              email,
+              passwordHash,
+              collegeId,
+              profile: { create: profile },
+              roles: { create: [{ role: "STUDENT" }, { role }] },
+            },
+          });
         }
-        await tx.user.create({
-          data: {
-            email,
-            passwordHash,
-            collegeId,
-            profile: { create: profile },
-            roles: { create: [{ role: "STUDENT" }, { role }] },
-          },
+        const students = await tx.studentProfile.findMany({
+          where: { user: { collegeId: college.id } },
         });
-      }
-    });
+        for (const profile of students)
+          await enroll(tx, college.id, profile.userId, profile);
+      },
+      { timeout: 30000 },
+    );
   } finally {
     await db.$disconnect();
   }

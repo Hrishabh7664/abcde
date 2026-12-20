@@ -1,6 +1,7 @@
 import { PrismaClient, Prisma } from "@prisma/client";
 import { defaultDomain, type Signup } from "@campus/shared/src/auth";
 import type { Actor } from "@campus/shared/src/session";
+import { enroll } from "./enrollment";
 import { AsyncLocalStorage } from "node:async_hooks";
 const domain = process.env.ALLOWED_EMAIL_DOMAIN ?? defaultDomain;
 const cols = { roles: true, profile: true } as const;
@@ -44,15 +45,18 @@ export async function insert(
 ) {
   if (await byEmail(email)) return;
   try {
-    await db().user.create({
-      data: {
-        email,
-        passwordHash,
-        college: { connect: { emailDomain: domain } },
-        roles: { create: { role: "STUDENT" } },
-        profile: { create: profile },
-      },
-      select: { id: true },
+    await atomic(async () => {
+      const created = await db().user.create({
+        data: {
+          email,
+          passwordHash,
+          college: { connect: { emailDomain: domain } },
+          roles: { create: { role: "STUDENT" } },
+          profile: { create: profile },
+        },
+        select: { id: true, collegeId: true },
+      });
+      await enroll(db(), created.collegeId, created.id, profile);
     });
   } catch (e) {
     if (!(

@@ -30,7 +30,12 @@ rolls over July 1 UTC per [ADR-0016](adr/0016-branch-codes-and-program-durations
 - Bookmark(userId, postId, deletedAt?) keyed by user and post.
 - Attachment(postId, bytes?) uses local bytes or private storage keyed by post.
 - Report(id, reporterId, targetType, targetId, reason, note?, status, createdAt) and AuditLog(id, collegeId, actorId, action, targetId, createdAt) append together.
-- Community(id, collegeId, name, slug) and CommunityMember(communityId, userId) support member-only audiences. Phase 3 extends both.
+
+## Phase 3 Communities
+
+- Community(id, collegeId, kind, name, description, slug, visibility, isAutoJoin, createdById?). Unique (collegeId, slug). Enrollment creates PRIVATE college, branch, admission cohort and division groups. A division key includes branch and cohort. PUBLIC groups retain their creator across membership changes.
+- CommunityMember(communityId, userId, role, joinedAt, leftAt?). Primary key (communityId, userId). Active members have null leftAt. Rejoining restores the same row. Enrollment manages academic memberships.
+- Community posts require membership on reads and writes and stay outside the general timeline. Owner removal sets deletedAt and REMOVED and records the reason in AuditLog.
 
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain
@@ -38,7 +43,6 @@ AnonymousAlias by threadKey and authorId.
 
 Entity | Proposed unique key
 ---|---
-CommunityMember | communityId, userId
 RoomMember | roomId, userId
 Friendship | ordered pair of user IDs
 GameStat | userId, gameId

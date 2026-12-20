@@ -13,9 +13,11 @@ const tabs = {
 };
 export default function Composer({
   groups,
+  fixed = false,
   done,
 }: {
   groups: z.infer<typeof f.feed>["communities"];
+  fixed?: boolean;
   done: (p: f.Post) => void;
 }) {
   const [count, setCount] = useState(2),
@@ -30,7 +32,11 @@ export default function Composer({
     formState: { isSubmitting },
   } = useForm({
     resolver: zodResolver(f.createPost),
-    defaultValues: { type: "TEXT", visibility: "COLLEGE", isAnonymous: false },
+    defaultValues: {
+      type: "TEXT",
+      visibility: fixed ? "COMMUNITY" : "COLLEGE",
+      isAnonymous: false,
+    },
     shouldUnregister: true,
   });
   const type = watch("type") ?? "TEXT";
@@ -151,25 +157,38 @@ export default function Composer({
         />
       )}
       <div className="line">
-        <select aria-label="Audience" {...register("visibility")}>
-          {f.visibility.options.map((v) => (
-            <option
-              key={v}
-              value={v}
-              disabled={v === "COMMUNITY" && !groups.length}
-            >
-              {v[0] + v.slice(1).toLowerCase()}
-            </option>
-          ))}
-        </select>
-        {visibility === "COMMUNITY" && (
-          <select aria-label="Community" {...register("communityId")}>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+        {fixed ? (
+          <>
+            <input type="hidden" {...register("visibility")} />
+            <input
+              type="hidden"
+              value={groups[0].id}
+              {...register("communityId")}
+            />
+          </>
+        ) : (
+          <>
+            <select aria-label="Audience" {...register("visibility")}>
+              {f.visibility.options.map((v) => (
+                <option
+                  key={v}
+                  value={v}
+                  disabled={v === "COMMUNITY" && !groups.length}
+                >
+                  {v[0] + v.slice(1).toLowerCase()}
+                </option>
+              ))}
+            </select>
+            {visibility === "COMMUNITY" && (
+              <select aria-label="Community" {...register("communityId")}>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </>
         )}
         <label>
           <input type="checkbox" {...register("isAnonymous")} /> Anonymous

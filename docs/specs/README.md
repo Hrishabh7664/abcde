@@ -4,7 +4,7 @@
 ---|---|---
 001 | [Auth and shell](001-auth-and-shell.md) | APPROVED
 002 | [Feed](002-feed.md) | APPROVED
-003 | Communities | DRAFT
+003 | [Communities](003-communities.md) | APPROVED
 004 | Confessions | DRAFT
 005 | College Corner | DRAFT
 006 | Tech Club | DRAFT

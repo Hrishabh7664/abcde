@@ -13,9 +13,17 @@ export type Viewer = {
 };
 export function memberships(userId: string, collegeId: string) {
   return db().community.findMany({
-    where: { collegeId, members: { some: { userId } } },
+    where: { collegeId, members: { some: { userId, leftAt: null } } },
     select: { id: true, name: true, slug: true },
   });
+}
+// Hold the active membership through a community write, including after media processing.
+export async function lockMembership(u: Viewer, communityId: string) {
+  const rows = await db().$queryRaw<{ userId: string }[]>`
+ SELECT m."userId" FROM "CommunityMember" m JOIN "Community" c ON c.id=m."communityId"
+ WHERE c."collegeId"=${u.collegeId} AND c.id=${communityId}
+ AND m."userId"=${u.userId} AND m."leftAt" IS NULL FOR SHARE OF m`;
+  return rows.length === 1;
 }
 export function people(collegeId: string, q: string) {
   return db().studentProfile.findMany({
@@ -50,7 +58,10 @@ export async function visible(u: Viewer, id: string, lock = false) {
   >`SELECT * FROM "Post" WHERE id=${id} AND ${scopeFilter(u).visible} ${lock ? sql`FOR UPDATE` : Prisma.empty}`;
   return rows[0];
 }
-export async function ranked(u: Viewer, q: Query) {
+export async function ranked(u: Viewer, q: Query, communityId?: string) {
+  const destination = communityId
+    ? sql`p."communityId"=${communityId}`
+    : sql`p."communityId" IS NULL`;
   const filter = scopeFilter(u);
   const rank =
     q.sort === "new"
@@ -66,7 +77,7 @@ export async function ranked(u: Viewer, q: Query) {
     : Prisma.empty;
   return db().$queryRaw<{ id: string }[]>`WITH ranked AS (
  SELECT id,row_number() OVER (ORDER BY ${rank} "createdAt" DESC,id DESC) AS n
- FROM "Post" p WHERE ${filter.visible} AND ${filter[q.scope]} ${search} ${saved})
+ FROM "Post" p WHERE ${destination} AND ${filter.visible} AND ${filter[q.scope]} ${search} ${saved})
  SELECT id FROM ranked WHERE n > ${q.cursor ? sql`(SELECT n FROM ranked WHERE id=${q.cursor})` : sql`0`} ORDER BY n LIMIT ${q.limit + 1}`;
 }
 const attribution = {

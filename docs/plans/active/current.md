@@ -1,6 +1,15 @@
-# Slice 002 — Feed
+# Slice 003 — Communities
 
 ## Done
+Phase 3 extends existing groups and memberships in migration 202612200004_communities.
+Signup and local seeding enroll students. The directory and community pages support
+creation, discovery, explicit joining, leaving, scoped posts and owner moderation.
+- packages/shared/src/communities.test.ts checks reserved slugs and public creation.
+- apps/web/tests/communities.integration.test.ts covers signup, private groups,
+  college isolation, unique slugs, paging, owner actions, audit and revocation.
+- apps/web/tests/browser/communities.spec.ts covers the complete public group flow.
+
+## Phase 2
 Feed schema and migration 202612200003_feed, authenticated post routes, shared validation,
 SQL ranking, anonymous aliases, search, voting, threaded replies, polls, bookmarks,
 image handling, reports and audit writes are in place. Signup displays branch names.
@@ -40,18 +49,18 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Communities spec 003 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Confessions spec 004 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers
-No local database blocker for Phase 3. Phase 8 requires Redis 7, a shared
+No local database blocker for Phase 4. Phase 8 requires Redis 7, a shared
 rate limiter and the Socket.IO Redis adapter before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
 
 ## New facts
-- Phase 2 introduced Community and CommunityMember keys for existing memberships.
-  Extend these tables in Phase 3 and keep existing rows.
+- All group feeds use the shared serializers and SQL rankings. Check active membership
+  (leftAt is null) before exposing posts. Admission year defines the academic cohort.
 - ADR-0019 covers private feed images. Configure a private bucket before production.
   Anonymous names are scoped to one post and use the same alias across its replies.
 - Run pnpm run setup, then pnpm dev. On Windows use pnpm.cmd if PowerShell
