@@ -10,3 +10,52 @@
   --shadow: 0 12px 36px #0001;
   --font-display: Georgia, serif;
 }
+.shell[data-section="confessions"] main {
+  min-width: 0;
+  width: min(100%, 850px);
+  margin-inline: auto;
+  padding: 38px clamp(16px, 4vw, 64px) 110px;
+}
+.shell[data-section="confessions"] nav {
+  z-index: 2;
+}
+.shell[data-section="confessions"] h1 {
+  font-size: clamp(40px, 6vw, 76px);
+}
+.shell[data-section="confessions"] {
+  background:
+    radial-gradient(ellipse at top right, #51286d, transparent 52%), var(--bg);
+}
+.shell[data-section="confessions"] textarea {
+  background: var(--bg);
+  color: var(--text);
+}
+.shell[data-section="confessions"] .solid:hover:not(:disabled) {
+  color: var(--bg);
+}
+.night-strip {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  color: #f7f0ff;
+  background:
+    radial-gradient(circle at 98% -15%, #8852ad, transparent 40%), #342050;
+}
+.night-strip .kicker,
+.night-strip small,
+.night-strip strong {
+  color: #e5caff;
+}
+.night-strip a {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.night-strip strong {
+  margin-right: 8px;
+}

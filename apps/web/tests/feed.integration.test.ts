@@ -1,3 +1,4 @@
+import { deanonymize } from "../src/server/moderation/confessions";
 import { it, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -293,5 +294,72 @@ it("S9 re-encodes a local image, restricts its viewer and rejects spoofed conten
         "data:image/png;base64," + Buffer.from("<svg/>").toString("base64"),
     }),
     denied(400),
+  );
+});
+it("S5 anonymous confessions and replies have stable private aliases, even via posts", async () => {
+  const p = await feed.confess(a, "A secret");
+  const r = await feed.reply(a, p.id, { body: "A reply", isAnonymous: false });
+  assert.deepEqual(p.author, r.author);
+  const json = JSON.stringify([
+    p,
+    r,
+    await feed.comments(b, p.id, { limit: 20 }),
+  ]);
+  for (const key of [a.id, "email", "authorId", "profile", "Synthetic Person"])
+    assert.ok(!json.includes(key));
+  await assert.rejects(feed.confession(c, p.id), denied(404));
+  assert.ok(
+    !(await list(a, { q: p.body })).data.some((row) => row.id === p.id),
+  );
+});
+it("S13 requires moderator or admin, reason, scope and committed audit", async () => {
+  const p = await feed.confess(a, "Check this");
+  const reason = { reason: "Review report" };
+  const student = { ...b, roles: [{ role: "STUDENT" as const, userId: b.id }] };
+  const moderator = {
+    ...b,
+    roles: [{ role: "MODERATOR" as const, userId: b.id }],
+  };
+  await assert.rejects(deanonymize(student, p.id, reason), denied(403));
+  await assert.rejects(
+    deanonymize(moderator, p.id, { reason: " " }),
+    denied(400),
+  );
+  await assert.rejects(
+    deanonymize({ ...moderator, collegeId: other }, p.id, reason),
+    denied(404),
+  );
+  assert.deepEqual(await deanonymize(moderator, p.id, reason), {
+    authorId: a.id,
+  });
+  const logs = await db.auditLog.findMany({ where: { targetId: p.id } });
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].actorId, b.id);
+  assert.match(logs[0].action, /Review report/);
+});
+it("daily winner excludes stale entries, breaks ties by recency and pages by cursor", async () => {
+  const now = new Date();
+  const ids = [];
+  for (const [hours, score] of [
+    [25, 100],
+    [23, 6],
+    [5, 7],
+    [2, 7],
+    [1, 1],
+  ]) {
+    const p = await feed.confess(a, "Ranking");
+    ids.push(p.id);
+    await db.post.update({
+      where: { id: p.id },
+      data: { score, createdAt: new Date(now.getTime() - hours * 3600000) },
+    });
+  }
+  const top = { limit: 1, sort: "top" as const };
+  assert.equal((await feed.confessions(b, top, now)).data[0].id, ids[3]);
+  const all = await feed.confessions(b, top);
+  assert.equal(all.data[0].id, ids[0]);
+  assert.equal(
+    (await feed.confessions(b, { ...top, cursor: all.nextCursor! })).data[0].id,
+    ids[3],
   );
 });

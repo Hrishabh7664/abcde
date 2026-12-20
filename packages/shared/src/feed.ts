@@ -95,7 +95,7 @@ const base = z
   .strict();
 export const publicComment = base.extend({ parentId: id.nullable() });
 export const publicPost = base.extend({
-  type,
+  type: type.or(z.literal("CONFESSION")),
   title: z.string().nullable(),
   visibility,
   communityId: id.nullable(),

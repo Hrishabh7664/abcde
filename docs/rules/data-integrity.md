@@ -28,9 +28,9 @@ Persist SQL window function snapshots.
 Test: `tests/integration/data/ranks.test.ts` — Compare ties and prior snapshots after a score change.
 
 ## Academics
-Import verified records only, reject self-reports.
+Verified AcademicRecord values take precedence. StudentAcademicSelfReport is a labeled display fallback per [ADR-0020](../adr/0020-self-reported-academic-data.md). Self-reported SGPA never qualifies for Campus Elite, authorization or verified academic decisions.
 
-Test: `tests/integration/data/academics.test.ts` — Reject student edits and unverified imports.
+Test: `tests/integration/data/academics.test.ts` — Test precedence, owner edits, privacy and verified-only flair eligibility.
 
 ## Schema
 Prefer additive migrations and update model with each change.

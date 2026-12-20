@@ -77,6 +77,7 @@ enum Visibility {
 }
 
 enum PostType {
+  CONFESSION
   TEXT
   IMAGE
   LINK
@@ -175,6 +176,7 @@ model Post {
   attachment   Attachment?
 
   @@index([collegeId, visibility, createdAt])
+  @@index([collegeId, type, status, createdAt])
 }
 
 model Attachment {

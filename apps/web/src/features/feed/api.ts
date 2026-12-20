@@ -4,8 +4,9 @@ export async function api<T>(
   path: string,
   body?: unknown,
   method = body ? "POST" : "GET",
+  base = "/api/posts",
 ) {
-  const response = await fetch("/api/posts" + path, {
+  const response = await fetch(base + path, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

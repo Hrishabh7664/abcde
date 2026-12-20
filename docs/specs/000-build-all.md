@@ -40,6 +40,7 @@ Sections and routes:
   /messages                    Personal (DM + group chat)
   /discover                    Discovery (opt-in matching)
   /u/[userId]                  Student profile
+  /profile                     Own profile + editing
 
 Section theme moods (one AppShell, data-section attribute, CSS vars):
   feed         clean, airy campus-quad feel
@@ -311,9 +312,68 @@ STOP.
   pnpm job:leaderboards and in CI): computes top 50 college-wide, branch-wise,
   year-wise; writes LeaderboardSnapshot rows with rank via SQL window function
   over a repository query. Never rank in JS.
-- Award Campus Elite flair to top 50 college-wide (periodKey = "all-time").
-  Flair is stored in UserBadge; the API reads it from UserBadge, never
-  recomputed per request.
+- Award Campus Elite flair to top 50 college-wide, verified records only
+  (periodKey = "all-time"). Self-reported positions do not qualify for the
+  flair (see 7b-ii and ADR-0020). Flair is stored in UserBadge; the API
+  reads it from UserBadge, never recomputed per request.
+
+7b-ii. Profile editing + self-reported SGPA (ADR-0020)
+
+The profile page at /u/[userId] gains an Edit Profile section when the
+viewer is the profile owner. Fields editable:
+- bio (existing)
+- avatarUrl (existing)
+- sgpa (new — self-reported, validated 0.00..10.00, 2 decimals)
+- semester (new — optional, integer 1..12)
+- showSgpaOnProfile (new — toggle, default false)
+
+Endpoints:
+- GET  /api/profile — returns own profile including email, roles,
+  self-reported academic data, verified AcademicRecord if present,
+  flairs, stats
+- PUT  /api/profile — { bio?, avatarUrl? } (existing fields, new endpoint)
+- PUT  /api/profile/academic — { sgpa, semester? } upserts
+  StudentAcademicSelfReport
+- PUT  /api/profile/privacy — { showSgpaOnProfile } toggles visibility
+
+Profile page sections (/u/[userId]):
+- Header: avatar, full name, branch, admission year, division,
+  derived academic year, flairs
+- Bio
+- Academic section:
+    * If verified AcademicRecord exists: show it with a "Verified" badge
+    * Else if self-reported exists: show with "Self-reported" label
+    * If viewing own profile: Edit button → inline form for sgpa/semester
+    * If viewing someone else's profile: shown only if their
+      showSgpaOnProfile = true OR verified record exists
+- Stats: post count, comment count, helpful marks received, gaming stats
+- Recent activity: last 10 posts + comments (scoped by viewer's access)
+- Edit button (own profile only) opens a section for editing
+
+Leaderboard job updates (compute-leaderboards.ts):
+- For each user, pick academic value:
+    1. Latest verified AcademicRecord.gpaOrPercent if exists
+    2. Else StudentAcademicSelfReport.sgpa if exists
+    3. Else skip user
+- Snapshot rows include `verified: boolean` (true if source was
+  AcademicRecord, false if self-reported)
+- Campus Elite — Top 50 flair awarded ONLY from verified-ranked users,
+  even if a self-reported user lands in the top-50 numeric position
+
+UI on /leaderboards (Academic tab):
+- Each row shows a small "self-reported" tag for unverified users
+- Top 50 by numeric SGPA regardless of source; flair badge appears on
+  verified users in that top 50, not on self-reported ones
+- Tooltip on "self-reported": "Not yet verified against college records"
+
+DoD:
+- Integration: PUT /api/profile/academic upsert works; sgpa out of range
+  returns 400; leaderboard job picks verified over self-reported
+- Integration: Campus Elite flair not awarded to a self-reported user even
+  if they're rank 1
+- E2E: user updates SGPA on profile → appears in academic leaderboard →
+  shows "self-reported" tag → verified admin import overrides → row updates
+  to "verified" → flair awarded
 
 7c. Community Leaderboard
 - Signals: accepted answers (College Corner responses marked resolved),
@@ -333,6 +393,9 @@ STOP.
   all-time.
 
 7e. UI
+- /profile: alias route for /u/[currentUserId] with edit mode pre-enabled.
+  Same rendering as /u/[userId]; edit controls appear because the viewer
+  is the owner.
 - /leaderboards with section theme "leaderboards": three tabs (Academic,
   Gaming, Community). Each tab has podium (top 3) + table (top 50) styling
   distinct per tab. Flairs render via <Flair>.
@@ -638,8 +701,8 @@ Tech Club
 [ ] Reads open to all authenticated students; writes blocked for non-MAINTAINER (S8)
 
 Leaderboards and flairs
-[ ] Academic board uses verified AcademicRecord only, top 50 computed by SQL
-    window function, Campus Elite flair awarded and stored in UserBadge
+[ ] Academic board prefers verified records and labels self-reported fallback.
+    SQL ranks the top 50. Only verified top-50 users earn Campus Elite in UserBadge.
 [ ] Community board uses weighted signals, spam-resistant
 [ ] Gaming board uses server-written Match results only
 [ ] <Flair> renders consistently in feed, comments, lobby, leaderboards,

@@ -34,9 +34,11 @@ function Branch({
 }
 export default function Thread({
   path,
+  anonymous = false,
   added,
 }: {
   path: string;
+  anonymous?: boolean;
   added: () => void;
 }) {
   const [rows, set] = useState<f.Reply[]>([]),
@@ -98,9 +100,15 @@ export default function Thread({
             const input = f.comment.parse({
               body: data.get("body"),
               parentId: parent?.id,
-              isAnonymous: data.has("anonymous"),
+              isAnonymous: anonymous || data.has("anonymous"),
             });
-            const row = await api(f.publicComment, path, input);
+            const row = await api(
+              f.publicComment,
+              path,
+              input,
+              "POST",
+              anonymous ? "/api/confessions" : "/api/posts",
+            );
             set((old) => [...old, row]);
             reply(undefined);
             form.reset();
@@ -125,9 +133,13 @@ export default function Thread({
           required
         />
         <div className="line">
-          <label>
-            <input type="checkbox" name="anonymous" /> Anonymous
-          </label>
+          {anonymous ? (
+            <small>Replying anonymously</small>
+          ) : (
+            <label>
+              <input type="checkbox" name="anonymous" /> Anonymous
+            </label>
+          )}
           <button disabled={busy} className="solid">
             {parent ? "Send reply" : "Add comment"}
           </button>

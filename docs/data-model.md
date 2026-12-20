@@ -37,6 +37,15 @@ rolls over July 1 UTC per [ADR-0016](adr/0016-branch-codes-and-program-durations
 - CommunityMember(communityId, userId, role, joinedAt, leftAt?). Primary key (communityId, userId). Active members have null leftAt. Rejoining restores the same row. Enrollment manages academic memberships.
 - Community posts require membership on reads and writes and stay outside the general timeline. Owner removal sets deletedAt and REMOVED and records the reason in AuditLog.
 
+## Phase 4 Confessions
+Post.type gains CONFESSION. Require an anonymous alias, college scope, no title or community and text only. Index collegeId, type, status and createdAt for the rolling daily winner. Reuse Comment, Vote, Report and AuditLog.
+
+## Recognition (Phase 7, ADR-0020)
+- StudentAcademicSelfReport(userId PK/FK, sgpa Decimal(3,2), semester Int?, reportedAt, updatedAt). One upsertable, non-authoritative row per user.
+  Implementation note: use Decimal(4,2) with a 0.00–10.00 check because the proposed Decimal(3,2) cannot represent 10.00.
+- Extend StudentProfile with showSgpaOnProfile Boolean default false.
+- Latest verified AcademicRecord takes precedence. Snapshots include verified Boolean.
+
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain
 AnonymousAlias by threadKey and authorId.

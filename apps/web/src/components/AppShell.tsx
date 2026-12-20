@@ -5,6 +5,8 @@ import { navigation, sectionForPath } from "../lib/sections";
 import Feed from "../features/feed/Feed";
 import { Community, Communities } from "../features/communities/Communities";
 import CommunityFeed from "../features/feed/CommunityFeed";
+import Confessions, { Daily } from "../features/confessions/Confessions";
+import Card from "../features/feed/Card";
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
@@ -52,6 +54,21 @@ export default function AppShell({ path }: { path: string }) {
           <Community key={path} slug={path.split("/")[2]}>
             {(g) => <CommunityFeed group={g} />}
           </Community>
+        )}
+        {(active === "feed" || active === "confessions") && (
+          <Daily key={path} />
+        )}
+        {active === "confessions" && (
+          <Confessions
+            card={(p, expanded) => (
+              <Card
+                key={p.id}
+                initial={p}
+                expanded={expanded}
+                removed={() => {}}
+              />
+            )}
+          />
         )}
         {active === "feed" && <Feed />}
       </main>

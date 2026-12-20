@@ -36,6 +36,9 @@ Test: `tests/integration/S2.test.ts` — Inspect flags and expiry, replay old re
 Enforced: Service role checks.  
 Test: `tests/integration/S3.test.ts` — Call a restricted operation directly as STUDENT and expect FORBIDDEN.
 
+Only the profile owner may PUT /api/profile, /api/profile/academic or /api/profile/privacy. Check ownership in services.
+Test: another student cannot edit another student's SGPA (403).
+
 ## S4 — Scope every query by collegeId and visibility via scopeFilter.
 Enforced: Repository filters plus service canView.  
 Test: `tests/integration/S4.test.ts` — Try cross-college and wrong-division reads and updates.

@@ -34,6 +34,8 @@ export default function Card({
     try {
       const next = await api(f.publicPost, path + route, input, method);
       set(next);
+      if (p.type === "CONFESSION" && route === "/vote")
+        window.dispatchEvent(new Event("confession-change"));
       if (method === "DELETE") removed();
     } catch (e) {
       set(p);
@@ -45,7 +47,10 @@ export default function Card({
   const total = p.options.reduce((sum, o) => sum + o.count, 0);
   const voted = p.options.some((o) => o.chosen);
   const share = () => {
-    const url = location.origin + "/feed?post=" + p.id;
+    const url =
+      location.origin +
+      (p.type === "CONFESSION" ? "/confessions?post=" : "/feed?post=") +
+      p.id;
     navigator.clipboard
       ?.writeText(url)
       .then(() => notify("Link copied"))
@@ -191,6 +196,7 @@ export default function Card({
       {status && <p role="status">{status}</p>}
       {comments && (
         <Thread
+          anonymous={p.type === "CONFESSION"}
           path={path + "/comments"}
           added={() => set((x) => ({ ...x, commentCount: x.commentCount + 1 }))}
         />

@@ -139,7 +139,7 @@ async function scoped<T>(
   user: Account,
   id: string,
   lock: boolean,
-  action: (u: Viewer) => Promise<T>,
+  action: (u: Viewer, row: Post) => Promise<T>,
 ) {
   return repo.atomic(async () => {
     const { viewer } = await audience(user);
@@ -151,7 +151,7 @@ async function scoped<T>(
       !(await repo.lockMembership(viewer, row.communityId))
     )
       throw new Denied("NOT_FOUND", 404);
-    return action(viewer);
+    return action(viewer, row);
   });
 }
 export const detail = (user: Account, id: string) =>
@@ -172,9 +172,16 @@ export const reply = (
   user: Account,
   id: string,
   input: z.infer<typeof f.comment>,
+  confessionOnly = false,
 ) =>
-  scoped(user, id, true, async () => {
-    const row = await repo.reply(id, user.id, input);
+  scoped(user, id, true, async (_, post) => {
+    if (confessionOnly && post.type !== "CONFESSION")
+      throw new Denied("NOT_FOUND", 404);
+    const row = await repo.reply(
+      id,
+      user.id,
+      post.type === "CONFESSION" ? { ...input, isAnonymous: true } : input,
+    );
     if (!row) throw new Denied("VALIDATION", 400);
     return toPublicComment(row);
   });
@@ -221,4 +228,38 @@ export async function image(
   const row = await scoped(user, id, false, () => repo.attachment(id));
   if (!row) throw new Denied("NOT_FOUND", 404);
   return row.bytes ?? media.download(id);
+}
+export async function confess(user: Account, body: string) {
+  const { viewer } = await audience(user);
+  const id = randomUUID();
+  return repo.atomic(async () => {
+    await repo.publish(viewer, id, {
+      type: "CONFESSION",
+      body,
+      visibility: "COLLEGE",
+      isAnonymous: true,
+    });
+    return view(viewer, id);
+  });
+}
+export async function confession(user: Account, id: string) {
+  const post = await detail(user, id);
+  if (post.type !== "CONFESSION") throw new Denied("NOT_FOUND", 404);
+  return post;
+}
+export async function confessions(
+  user: Account,
+  q: { limit: number; sort: "top" | "recent"; cursor?: string },
+  day?: Date,
+) {
+  const { viewer } = await audience(user);
+  const { data, nextCursor } = paginate(
+    await repo.confessions(user.collegeId, q.sort, q.limit + 1, q.cursor, day),
+    q.limit,
+  );
+  const posts = await repo.hydrate(
+    viewer,
+    data.map((p) => p.id),
+  );
+  return { data: posts.map((p) => toPublicPost(p, viewer)), nextCursor };
 }

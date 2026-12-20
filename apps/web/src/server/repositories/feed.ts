@@ -61,7 +61,7 @@ export async function visible(u: Viewer, id: string, lock = false) {
 export async function ranked(u: Viewer, q: Query, communityId?: string) {
   const destination = communityId
     ? sql`p."communityId"=${communityId}`
-    : sql`p."communityId" IS NULL`;
+    : sql`p."communityId" IS NULL AND p.type <> 'CONFESSION'`;
   const filter = scopeFilter(u);
   const rank =
     q.sort === "new"
@@ -148,7 +148,7 @@ async function aliasFor(
 export async function publish(
   u: Viewer,
   id: string,
-  input: Draft,
+  input: Draft | (Omit<Draft, "type"> & { type: "CONFESSION" }),
   bytes?: Uint8Array<ArrayBuffer>,
 ) {
   const { userId: authorId, collegeId, branch, academicYear, division } = u;
@@ -280,4 +280,26 @@ export async function report(
       action: "REPORT",
     },
   });
+}
+export function confessions(
+  collegeId: string,
+  sort: "top" | "recent",
+  limit: number,
+  cursor?: string,
+  day?: Date,
+) {
+  const rank = sort === "top" ? sql`score DESC,` : Prisma.empty;
+  const since = day
+    ? sql`AND "createdAt" >= ${new Date(day.getTime() - 86400000)} AND "createdAt" <= ${day}`
+    : Prisma.empty;
+  const where = sql`"collegeId"=${collegeId} AND type='CONFESSION' AND "isAnonymous" AND visibility='COLLEGE' AND status='ACTIVE' AND "deletedAt" IS NULL ${since}`;
+  const order = sql`${rank} "createdAt" DESC,id DESC`;
+  if (!cursor)
+    return db().$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM "Post" WHERE ${where} ORDER BY ${order} LIMIT ${limit}`;
+  return db().$queryRaw<
+    { id: string }[]
+  >`WITH page AS (SELECT id,row_number() OVER (ORDER BY ${order}) AS n FROM "Post" WHERE ${where})
+ SELECT id FROM page WHERE n>(SELECT n FROM page WHERE id=${cursor}) ORDER BY n LIMIT ${limit}`;
 }

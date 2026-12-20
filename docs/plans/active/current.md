@@ -1,6 +1,15 @@
-# Slice 003 — Communities
+# Slice 004 — Confessions
 
 ## Done
+Phase 4 adds text-only anonymous posts and replies, scoped top and recent lists,
+a rolling daily highlight and audited moderation. Migration 202612200005_confessions
+extends Post and indexes the time range. The academic rules for Phase 7 are in ADR-0020.
+- packages/shared/src/confessions.test.ts checks text-only input and lookup reasons.
+- apps/web/tests/feed.integration.test.ts checks S4, S5, S13 and the five-post ranking fixture.
+- apps/web/tests/browser/confessions.spec.ts checks S15, the student lookup denial,
+  posting, voting and nested replies through collapse and expansion.
+
+## Phase 3
 Phase 3 extends existing groups and memberships in migration 202612200004_communities.
 Signup and local seeding enroll students. The directory and community pages support
 creation, discovery, explicit joining, leaving, scoped posts and owner moderation.
@@ -49,11 +58,11 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Confessions spec 004 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before College Corner spec 005 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers
-No local database blocker for Phase 4. Phase 8 requires Redis 7, a shared
+Check local database configuration before Phase 5. Phase 8 requires Redis 7, a shared
 rate limiter and the Socket.IO Redis adapter before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
