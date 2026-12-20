@@ -61,7 +61,7 @@ export async function visible(u: Viewer, id: string, lock = false) {
 export async function ranked(u: Viewer, q: Query, communityId?: string) {
   const destination = communityId
     ? sql`p."communityId"=${communityId}`
-    : sql`p."communityId" IS NULL AND p.type <> 'CONFESSION'`;
+    : sql`p."communityId" IS NULL AND p.type <> 'CONFESSION' AND NOT EXISTS (SELECT 1 FROM "QuestionMeta" m WHERE m."postId"=p.id)`;
   const filter = scopeFilter(u);
   const rank =
     q.sort === "new"

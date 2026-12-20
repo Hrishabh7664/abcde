@@ -10,7 +10,7 @@ import { list as directory } from "./communities";
 import { Denied } from "./auth";
 import * as media from "./media";
 
-async function audience(user: Account) {
+export async function audience(user: Account) {
   const p = user.profile;
   const academicYear =
     p && academicYearFromAdmission(p.admissionYear, p.branch);
@@ -135,7 +135,7 @@ export async function publish(user: Account, input: f.Draft) {
     return view(viewer, id);
   });
 }
-async function scoped<T>(
+export async function scoped<T>(
   user: Account,
   id: string,
   lock: boolean,

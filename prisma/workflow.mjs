@@ -119,6 +119,13 @@ if (command === "setup") {
       { mode: 0o600, flag: "wx" },
     );
   }
+  if (!parseEnv(readFileSync(generated, "utf8")).COLLEGE_REP_SECOND_PASSWORD) {
+    writeFileSync(
+      generated,
+      "\nCOLLEGE_REP_SECOND_PASSWORD=" + secret() + "\n",
+      { flag: "a" },
+    );
+  }
   run(["install", "--frozen-lockfile"]);
   run(["exec", "prisma", "generate"]);
   for (const db of [env.DATABASE_URL, env.TEST_DATABASE_URL])
@@ -136,7 +143,12 @@ if (test) {
     env[key] = secret();
 } else if (command === "seed" || command === "dev") load(generated);
 if (command !== "seed") {
-  for (const role of ["ADMIN", "MAINTAINER", "COLLEGE_REP"]) {
+  for (const role of [
+    "ADMIN",
+    "MAINTAINER",
+    "COLLEGE_REP",
+    "COLLEGE_REP_SECOND",
+  ]) {
     delete env[role + "_PASSWORD"];
     delete env[role + "_EMAIL"];
   }

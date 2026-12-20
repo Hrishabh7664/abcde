@@ -31,7 +31,7 @@ Ctrl+C stops both watchers.
 Setup writes random local secrets and role passwords to ignored `.env.campus`.
 Keep that file private and retain it across setup runs. The optional SHADOW_DATABASE_URL is for a dedicated disposable migration database. Existing seeded accounts
 keep their passwords. The default addresses use the local parts
-`local.admin_it_YEAR`, `local.maintainer_it_YEAR` and `local.collegerep_it_YEAR`
+`local.admin_it_YEAR`, `local.maintainer_it_YEAR`, `local.collegerep_it_YEAR` and `local.collegerepsecond_it_YEAR`
 at the configured domain. Replace YEAR with the admission year at first setup
 (July UTC rollover). Use only synthetic credentials. Optional overrides belong
 in .env.local before setup. The seed never upgrades an existing student's role.

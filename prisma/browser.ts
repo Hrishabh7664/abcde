@@ -1,5 +1,9 @@
 import { PrismaClient } from "@prisma/client";
-import { defaultDomain } from "../packages/shared/src/auth";
+import argon2 from "argon2";
+import {
+  currentAcademicYearStart,
+  defaultDomain,
+} from "../packages/shared/src/auth";
 async function prepare() {
   const url = process.env.TEST_DATABASE_URL;
   if (
@@ -10,10 +14,32 @@ async function prepare() {
     throw Error("Invalid test database");
   const client = new PrismaClient({ datasourceUrl: url });
   try {
-    await client.college.upsert({
+    const college = await client.college.upsert({
       where: { emailDomain: defaultDomain },
       create: { name: "Synthetic", emailDomain: defaultDomain },
       update: {},
+    });
+    const admissionYear = currentAcademicYearStart();
+    const email =
+      "corner.representative_it_" + admissionYear + "@" + defaultDomain;
+    const collegeId = college.id;
+    await client.user.upsert({
+      where: { collegeId_email: { collegeId, email } },
+      update: {},
+      create: {
+        email,
+        collegeId,
+        passwordHash: await argon2.hash("Synthetic-Corner-123"),
+        profile: {
+          create: {
+            admissionYear,
+            fullName: "Test Representative",
+            branch: "it",
+            division: "A",
+          },
+        },
+        roles: { create: [{ role: "STUDENT" }, { role: "COLLEGE_REP" }] },
+      },
     });
   } finally {
     await client.$disconnect();

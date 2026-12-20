@@ -6,7 +6,7 @@
 002 | [Feed](002-feed.md) | APPROVED
 003 | [Communities](003-communities.md) | APPROVED
 004 | [Confessions](004-confessions.md) | APPROVED
-005 | College Corner | DRAFT
+005 | [College Corner](005-college-corner.md) | APPROVED
 006 | Tech Club | DRAFT
 007 | Leaderboards | DRAFT
 008 | Gaming lobby | DRAFT

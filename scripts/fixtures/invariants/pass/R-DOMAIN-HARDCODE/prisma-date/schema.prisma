@@ -1,0 +1,4 @@
+model Snapshot {
+  day DateTime @db.Date
+  id  String   @id
+}

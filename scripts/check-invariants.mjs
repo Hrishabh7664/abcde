@@ -62,9 +62,11 @@ export const RULES = [
   }),
   rule('R-DOMAIN-HARDCODE', 'Use ALLOWED_EMAIL_DOMAIN', ({ path, text, report }) => {
     if (/(^|\/)(?:tests?|__tests__|fixtures|docs)\//.test(path) || /(^|\/)\.env\.example$/.test(path)) return;
-    // Mask only a Prisma native type following a String field, preserving offsets.
+    // Mask only recognized native annotations on matching Prisma fields, preserving offsets.
     const input = path.endsWith('.prisma')
-      ? text.replace(/^([ \t]*\w+[ \t]+String\??[ \t]+)@db\.VarChar(?=\(\d+\))/gm, '$1 db.VarChar')
+      ? text
+          .replace(/^([ \t]*\w+[ \t]+String\??[ \t]+)@db\.VarChar(?=\(\d+\))/gm, '$1 db.VarChar')
+          .replace(/^([ \t]*\w+[ \t]+DateTime[ \t]+)@db\.Date(?=[ \t]*\r?$)/gm, '$1 db.Date')
       : text;
     flag(input, /@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}(?![\w/-])/gi, report);
   }),

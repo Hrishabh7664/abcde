@@ -7,6 +7,8 @@ import { Community, Communities } from "../features/communities/Communities";
 import CommunityFeed from "../features/feed/CommunityFeed";
 import Confessions, { Daily } from "../features/confessions/Confessions";
 import Card from "../features/feed/Card";
+import Corner from "../features/corner/Corner";
+import Thread from "../features/feed/Thread";
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
@@ -67,6 +69,13 @@ export default function AppShell({ path }: { path: string }) {
                 expanded={expanded}
                 removed={() => {}}
               />
+            )}
+          />
+        )}
+        {active === "corner" && (
+          <Corner
+            thread={(id, added) => (
+              <Thread path={"/" + id + "/comments"} added={added} />
             )}
           />
         )}

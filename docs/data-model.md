@@ -40,6 +40,12 @@ rolls over July 1 UTC per [ADR-0016](adr/0016-branch-codes-and-program-durations
 ## Phase 4 Confessions
 Post.type gains CONFESSION. Require an anonymous alias, college scope, no title or community and text only. Index collegeId, type, status and createdAt for the rolling daily winner. Reuse Comment, Vote, Report and AuditLog.
 
+## Phase 5 College Corner
+
+- QuestionMeta(postId PK/FK, status, resolvedAt?, isOfficial) extends a titled, college-visible QUESTION. Only RESOLVED has a resolution timestamp. isOfficial records whether a representative has responded.
+- OfficialResponse(id, postId FK, repUserId FK, body, isVerified, createdAt). Verified representative replies stay separate from student comments. Responses and status transitions append AuditLog rows.
+- CornerSnapshot(collegeId FK, day, rankings JSON, updatedAt) keyed by college and UTC day. Refresh on leaderboard reads, retaining prior days. Store up to 50 post IDs with SQL rank and support (net votes + student comment count). Break ties by creation time, then ID, both descending.
+
 ## Recognition (Phase 7, ADR-0020)
 - StudentAcademicSelfReport(userId PK/FK, sgpa Decimal(3,2), semester Int?, reportedAt, updatedAt). One upsertable, non-authoritative row per user.
   Implementation note: use Decimal(4,2) with a 0.00–10.00 check because the proposed Decimal(3,2) cannot represent 10.00.

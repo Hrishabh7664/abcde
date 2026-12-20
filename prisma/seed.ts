@@ -22,32 +22,35 @@ async function seed() {
     throw Error("Only dedicated development schemas may be seeded");
   const emailDomain = process.env.ALLOWED_EMAIL_DOMAIN ?? defaultDomain;
   const entries = await Promise.all(
-    (["ADMIN", "MAINTAINER", "COLLEGE_REP"] as const).map(async (role) => {
-      const email =
-        process.env[role + "_EMAIL"] ||
-        "local." +
-          role.toLowerCase().replace("_", "") +
-          "_it_" +
-          currentAcademicYearStart() +
-          "@" +
-          emailDomain;
-      const parsed = parsedCollegeEmail.parse(email);
-      const input = signupSchema.parse({
-        email,
-        password: process.env[role + "_PASSWORD"],
-        fullName: "Local " + role,
-        branch: parsed.branch,
-        admissionYear: parsed.admissionYear,
-        division: "A",
-      });
-      const { password, email: address, ...profile } = input;
-      return {
-        email: address,
-        role,
-        profile,
-        passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
-      };
-    }),
+    (["ADMIN", "MAINTAINER", "COLLEGE_REP", "COLLEGE_REP_SECOND"] as const).map(
+      async (key) => {
+        const role = key === "COLLEGE_REP_SECOND" ? "COLLEGE_REP" : key;
+        const email =
+          process.env[key + "_EMAIL"] ||
+          "local." +
+            key.toLowerCase().replaceAll("_", "") +
+            "_it_" +
+            currentAcademicYearStart() +
+            "@" +
+            emailDomain;
+        const parsed = parsedCollegeEmail.parse(email);
+        const input = signupSchema.parse({
+          email,
+          password: process.env[key + "_PASSWORD"],
+          fullName: "Local " + key,
+          branch: parsed.branch,
+          admissionYear: parsed.admissionYear,
+          division: "A",
+        });
+        const { password, email: address, ...profile } = input;
+        return {
+          email: address,
+          role,
+          profile,
+          passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
+        };
+      },
+    ),
   );
   if (new Set(entries.map((e) => e.email)).size !== entries.length)
     throw Error("Use distinct synthetic accounts");
@@ -105,7 +108,7 @@ async function seed() {
 }
 seed().catch(() => {
   console.error(
-    "Local seed failed. Check local database and three distinct fixture credentials.",
+    "Local seed failed. Check local database and four distinct fixture credentials.",
   );
   process.exitCode = 1;
 });

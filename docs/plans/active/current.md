@@ -1,6 +1,15 @@
-# Slice 004 — Confessions
+# Slice 005 — College Corner
 
 ## Done
+Phase 5 adds college questions, signing, official responses, audited status changes
+and daily top-50 support snapshots. Migration 202612200006_corner adds three tables.
+- packages/shared/src/corner.test.ts covers creation inputs and forged fields.
+- apps/web/tests/corner.integration.test.ts covers S3, S4, S5 and S12, invalid
+  transitions, moderator reopening, pagination and SQL ranking over 51 questions.
+- apps/web/tests/browser/corner.spec.ts covers anonymous creation, support, a
+  student comment, official response, status stamps, resolution and leaderboard.
+
+## Phase 4
 Phase 4 adds text-only anonymous posts and replies, scoped top and recent lists,
 a rolling daily highlight and audited moderation. Migration 202612200005_confessions
 extends Post and indexes the time range. The academic rules for Phase 7 are in ADR-0020.
@@ -51,18 +60,18 @@ ADR-0017 covers runtime choices and ADR-0018 documents the Node test runner.
 ## Operations prep complete
 Phase 1 operations handoff under [ADR-0015](../../adr/0015-operations-simplicity.md).
 Native PostgreSQL 16 runs on localhost. Development setup seeds one College
-and three synthetic role accounts. Integration tests run real Prisma queries
+and four synthetic role accounts. Integration tests run real Prisma queries
 inside a transaction on guild_test and roll back after each test.
 Playwright starts both watchers using the test schema on ports 3217 and 4217.
 It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before College Corner spec 005 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Tech Club spec 006 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers
-Check local database configuration before Phase 5. Phase 8 requires Redis 7, a shared
+Both Guild database connections have been verified. Phase 8 requires Redis 7, a shared
 rate limiter and the Socket.IO Redis adapter before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
@@ -71,6 +80,9 @@ require dashboard configuration before deployment.
 Product renamed to Guild per ADR-0021. Use @guild/*, gu_at and gu_rt and dedicated guild_dev and guild_test databases. Campus Elite stays unchanged. ADRs 0001–0019 remain historical. The developer handles the local folder and database switch.
 
 ## New facts
+- Local setup seeds two college representatives. Official responses and status changes
+  are separate operations. Only a moderator may reopen a resolved question.
+- The daily Corner snapshot refreshes on reads, keyed by college and UTC date.
 - All group feeds use the shared serializers and SQL rankings. Check active membership
   (leftAt is null) before exposing posts. Admission year defines the academic cohort.
 - ADR-0019 covers private feed images. Configure a private bucket before production.

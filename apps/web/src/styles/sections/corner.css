@@ -10,3 +10,171 @@
   --shadow: 0 12px 36px #0001;
   --font-display: Georgia, serif;
 }
+.shell[data-section="corner"] {
+  --ink-open: #8c321e;
+  --ink-review: #65410b;
+  --ink-answer: #244b79;
+  --ink-done: #1d644d;
+  --official: #e9f2f7;
+  --pin: #ca422c;
+  --paper: #fffae8;
+}
+.shell[data-section="corner"] main {
+  min-width: 0;
+  padding: clamp(18px, 4vw, 52px) clamp(14px, 4vw, 58px) 115px;
+}
+.shell[data-section="corner"] nav {
+  z-index: 3;
+}
+.shell[data-section="corner"] h1 {
+  font-size: clamp(38px, 5vw, 72px);
+  margin: 8px 0 18px;
+}
+.corner .board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
+  align-items: start;
+  gap: 26px;
+  margin-top: 12px;
+}
+.corner .notes {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.corner .tabs {
+  padding: 6px;
+  background: var(--bg-elevated);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.corner .note,
+.corner .ranking {
+  position: relative;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 6px #472d1724,
+    0 13px 23px #49240016;
+  padding: 28px clamp(14px, 3vw, 28px);
+  background: linear-gradient(177deg, var(--paper), var(--bg-elevated));
+  gap: 12px;
+}
+.corner .note:before,
+.corner .ranking:before {
+  content: "";
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  top: -6px;
+  left: 48%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #ffd3bf,
+    var(--pin) 35%,
+    var(--accent) 75%
+  );
+  box-shadow: 1px 4px 3px #43281755;
+}
+.corner .note h3 {
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+.corner .stamp {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border: 2px solid;
+  border-radius: 3px;
+  margin-right: auto;
+  transform: rotate(-2deg);
+  color: var(--ink-open);
+}
+.corner [data-status="UNDER_REVIEW"] {
+  border-style: dashed;
+  color: var(--ink-review);
+}
+.corner [data-status="RESPONSE_RECEIVED"] {
+  border: 4px double;
+  color: var(--ink-answer);
+}
+.corner [data-status="RESOLVED"] {
+  color: var(--ink-done);
+  border-radius: 30px;
+  transform: rotate(2deg);
+}
+.corner [data-status="RESOLVED"]:before {
+  content: "✓ ";
+}
+.corner .official {
+  display: grid;
+  gap: 9px;
+  color: var(--ink-answer);
+  background: var(--official);
+  border-left: 4px solid;
+  padding: 15px;
+}
+.corner .official b {
+  margin-left: auto;
+}
+.corner .students {
+  display: grid;
+  gap: 10px;
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+}
+.corner .ranking h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.corner .ranking ol {
+  max-height: 62vh;
+  overflow: auto;
+}
+.corner .ranking li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 14px 2px;
+  border-top: 1px dashed var(--border);
+  font-size: 14px;
+  font-weight: 600;
+}
+.corner .ranking li span {
+  color: var(--accent);
+}
+.corner .ranking small {
+  display: block;
+}
+.corner dialog {
+  width: min(96vw, 510px);
+}
+.corner dialog h2 {
+  font-size: 36px;
+  margin: 0 0 12px;
+}
+.corner dialog label:not(:has(input[type="checkbox"])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.corner textarea {
+  background: var(--paper);
+}
+.corner summary {
+  padding-block: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.corner .tabs button {
+  color: var(--text);
+}
+@media (max-width: 1020px) {
+  .corner .board-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .corner .tabs select {
+    margin-left: 0;
+  }
+}

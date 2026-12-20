@@ -17,23 +17,25 @@ enum Role {
 }
 
 model College {
-  id          String      @id @default(cuid())
-  name        String
-  emailDomain String      @unique
-  users       User[]
-  posts       Post[]
-  groups      Community[]
+  id              String           @id @default(cuid())
+  name            String
+  emailDomain     String           @unique
+  users           User[]
+  posts           Post[]
+  groups          Community[]
+  cornerSnapshots CornerSnapshot[]
 }
 
 model User {
-  id              String            @id @default(cuid())
+  responses       OfficialResponse[]
+  id              String             @id @default(cuid())
   collegeId       String
-  college         College           @relation(fields: [collegeId], references: [id])
+  college         College            @relation(fields: [collegeId], references: [id])
   email           String
   passwordHash    String
-  ver             Int               @default(0)
+  ver             Int                @default(0)
   emailVerifiedAt DateTime?
-  createdAt       DateTime          @default(now())
+  createdAt       DateTime           @default(now())
   roles           UserRole[]
   profile         StudentProfile?
   posts           Post[]
@@ -147,6 +149,7 @@ model CommunityMember {
 }
 
 model Post {
+  question     QuestionMeta?
   id           String          @id @default(cuid())
   collegeId    String
   college      College         @relation(fields: [collegeId], references: [id])
@@ -278,4 +281,45 @@ model AuditLog {
   action    String
   targetId  String
   createdAt DateTime @default(now())
+}
+
+enum QuestionStatus {
+  OPEN
+  UNDER_REVIEW
+  RESPONSE_RECEIVED
+  RESOLVED
+}
+
+model QuestionMeta {
+  postId     String             @id
+  post       Post               @relation(fields: [postId], references: [id])
+  status     QuestionStatus     @default(OPEN)
+  resolvedAt DateTime?
+  isOfficial Boolean            @default(false)
+  responses  OfficialResponse[]
+
+  @@index([status])
+}
+
+model OfficialResponse {
+  id         String       @id @default(cuid())
+  postId     String
+  question   QuestionMeta @relation(fields: [postId], references: [postId])
+  repUserId  String
+  rep        User         @relation(fields: [repUserId], references: [id])
+  body       String
+  isVerified Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+
+  @@index([postId, createdAt])
+}
+
+model CornerSnapshot {
+  collegeId String
+  college   College  @relation(fields: [collegeId], references: [id])
+  day       DateTime @db.Date
+  rankings  Json
+  updatedAt DateTime @updatedAt
+
+  @@id([collegeId, day])
 }
