@@ -1,6 +1,16 @@
-# Slice 001 — Auth and shell
+# Slice 002 — Feed
 
 ## Done
+Feed schema and migration 202612200003_feed, authenticated post routes, shared validation,
+SQL ranking, anonymous aliases, search, voting, threaded replies, polls, bookmarks,
+image handling, reports and audit writes are in place. Signup displays branch names.
+- packages/shared/src/feed.test.ts checks audience, payload and pagination rules.
+- apps/web/tests/feed.integration.test.ts covers S4–S6, S9, S12, snapshot isolation,
+  concurrent votes and polls, rollback, counters, bookmarks, reports and SQL ordering.
+- apps/web/tests/browser/feed.spec.ts covers posting through reporting, vote rollback,
+  bookmarks, polls and narrow layouts.
+
+## Phase 1
 Implemented the Phase 1 workspace, shared rules, database migrations, auth,
 shell, realtime service and local seed command. ADR-0016 supersedes ADR-0013.
 ADR-0017 covers runtime choices and ADR-0018 documents the Node test runner.
@@ -30,16 +40,20 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Proceed with Feed spec 002 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Communities spec 003 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers
-No local database blocker for Phase 2. Phase 8 requires Redis 7, a shared
+No local database blocker for Phase 3. Phase 8 requires Redis 7, a shared
 rate limiter and the Socket.IO Redis adapter before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
 
 ## New facts
+- Phase 2 introduced Community and CommunityMember keys for existing memberships.
+  Extend these tables in Phase 3 and keep existing rows.
+- ADR-0019 covers private feed images. Configure a private bucket before production.
+  Anonymous names are scoped to one post and use the same alias across its replies.
 - Run pnpm run setup, then pnpm dev. On Windows use pnpm.cmd if PowerShell
   blocks scripts. Use the development schema for dev and test schema for tests.
 - One web process owns minute counters until Redis. Set TRUST_PROXY only

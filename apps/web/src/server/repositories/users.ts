@@ -9,7 +9,7 @@ const globalStore = globalThis as typeof globalThis & {
   campusDB?: PrismaClient;
 };
 const transactions = new AsyncLocalStorage<Prisma.TransactionClient>();
-const db = () =>
+export const db = (): PrismaClient | Prisma.TransactionClient =>
   transactions.getStore() ?? (globalStore.campusDB ??= new PrismaClient());
 export function inTransaction<T>(
   tx: Prisma.TransactionClient,

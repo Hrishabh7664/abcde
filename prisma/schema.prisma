@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
@@ -17,23 +17,33 @@ enum Role {
 }
 
 model College {
-  id          String @id @default(cuid())
+  id          String      @id @default(cuid())
   name        String
-  emailDomain String @unique
+  emailDomain String      @unique
   users       User[]
+  posts       Post[]
+  groups      Community[]
 }
 
 model User {
-  id              String          @id @default(cuid())
+  id              String            @id @default(cuid())
   collegeId       String
-  college         College         @relation(fields: [collegeId], references: [id])
+  college         College           @relation(fields: [collegeId], references: [id])
   email           String
   passwordHash    String
-  ver             Int             @default(0)
+  ver             Int               @default(0)
   emailVerifiedAt DateTime?
-  createdAt       DateTime        @default(now())
+  createdAt       DateTime          @default(now())
   roles           UserRole[]
   profile         StudentProfile?
+  posts           Post[]
+  comments        Comment[]
+  votes           Vote[]
+  pollVotes       PollVote[]
+  bookmarks       Bookmark[]
+  aliases         AnonymousAlias[]
+  reports         Report[]
+  memberships     CommunityMember[]
 
   @@unique([collegeId, email])
 }
@@ -52,7 +62,189 @@ model StudentProfile {
   fullName      String
   branch        String
   admissionYear Int
-  division      String @db.VarChar(4)
+  division      String  @db.VarChar(4)
   bio           String?
   avatarUrl     String?
+}
+
+enum Visibility {
+  COLLEGE
+  BRANCH
+  YEAR
+  DIVISION
+  COMMUNITY
+}
+
+enum PostType {
+  TEXT
+  IMAGE
+  LINK
+  POLL
+  QUESTION
+}
+
+enum Target {
+  POST
+  COMMENT
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  ACTIONED
+  DISMISSED
+}
+
+model Community {
+  id        String            @id @default(cuid())
+  collegeId String
+  college   College           @relation(fields: [collegeId], references: [id])
+  name      String
+  slug      String
+  members   CommunityMember[]
+  posts     Post[]
+
+  @@unique([collegeId, slug])
+}
+
+model CommunityMember {
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@id([communityId, userId])
+}
+
+model Post {
+  id           String          @id @default(cuid())
+  collegeId    String
+  college      College         @relation(fields: [collegeId], references: [id])
+  communityId  String?
+  community    Community?      @relation(fields: [communityId], references: [id])
+  authorId     String
+  author       User            @relation(fields: [authorId], references: [id])
+  isAnonymous  Boolean         @default(false)
+  aliasId      String?
+  alias        AnonymousAlias? @relation(fields: [aliasId], references: [id])
+  type         PostType
+  title        String?
+  body         String
+  visibility   Visibility
+  branch       String
+  academicYear Int
+  division     String
+  score        Int             @default(0)
+  commentCount Int             @default(0)
+  status       String          @default("ACTIVE")
+  createdAt    DateTime        @default(now())
+  editedAt     DateTime?
+  deletedAt    DateTime?
+  comments     Comment[]
+  options      PollOption[]
+  bookmarks    Bookmark[]
+  attachment   Attachment?
+
+  @@index([collegeId, visibility, createdAt])
+}
+
+model Attachment {
+  postId String @id
+  post   Post   @relation(fields: [postId], references: [id])
+  bytes  Bytes?
+}
+
+model AnonymousAlias {
+  id          String    @id @default(cuid())
+  threadKey   String
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id])
+  displayName String
+  posts       Post[]
+  comments    Comment[]
+
+  @@unique([threadKey, authorId])
+}
+
+model Comment {
+  id          String          @id @default(cuid())
+  postId      String
+  post        Post            @relation(fields: [postId], references: [id])
+  parentId    String?
+  parent      Comment?        @relation("tree", fields: [parentId], references: [id])
+  replies     Comment[]       @relation("tree")
+  authorId    String
+  author      User            @relation(fields: [authorId], references: [id])
+  isAnonymous Boolean         @default(false)
+  aliasId     String?
+  alias       AnonymousAlias? @relation(fields: [aliasId], references: [id])
+  body        String
+  score       Int             @default(0)
+  createdAt   DateTime        @default(now())
+  deletedAt   DateTime?
+
+  @@index([postId, createdAt])
+}
+
+model Vote {
+  userId     String
+  user       User   @relation(fields: [userId], references: [id])
+  targetType Target
+  targetId   String
+  value      Int
+
+  @@id([userId, targetType, targetId])
+}
+
+model PollOption {
+  id     String     @id @default(cuid())
+  postId String
+  post   Post       @relation(fields: [postId], references: [id])
+  label  String
+  order  Int
+  votes  PollVote[]
+
+  @@unique([postId, id])
+  @@unique([postId, order])
+}
+
+model PollVote {
+  postId   String
+  optionId String
+  option   PollOption @relation(fields: [postId, optionId], references: [postId, id])
+  userId   String
+  user     User       @relation(fields: [userId], references: [id])
+
+  @@id([postId, userId])
+}
+
+model Bookmark {
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  postId    String
+  post      Post      @relation(fields: [postId], references: [id])
+  deletedAt DateTime?
+
+  @@id([userId, postId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id])
+  targetType Target
+  targetId   String
+  reason     String
+  note       String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  collegeId String
+  actorId   String
+  action    String
+  targetId  String
+  createdAt DateTime @default(now())
 }

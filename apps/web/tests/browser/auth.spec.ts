@@ -50,6 +50,7 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await page.getByLabel("Full name").fill(profile.fullName);
   await page.getByLabel("Division").fill("A");
   await expect(page.getByLabel("Branch")).toHaveValue("it");
+  await expect(page.getByLabel("Branch")).toContainText("Information Technology");
   await expect(page.getByLabel("Admission year")).toHaveValue(
     String(admissionYear),
   );

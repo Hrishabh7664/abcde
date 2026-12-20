@@ -1,0 +1,205 @@
+import { randomUUID } from "node:crypto";
+import type { Post } from "@prisma/client";
+import type { z } from "zod";
+import { academicYearFromAdmission } from "@campus/shared/src/branches";
+import * as f from "@campus/shared/src/feed";
+import * as repo from "../repositories/feed";
+import type { Viewer } from "../repositories/feed";
+import type { Account } from "../repositories/users";
+import { Denied } from "./auth";
+import * as media from "./media";
+
+async function audience(user: Account) {
+  const p = user.profile;
+  const academicYear =
+    p && academicYearFromAdmission(p.admissionYear, p.branch);
+  if (!p || !academicYear) throw new Denied("FORBIDDEN", 403);
+  const communities = await repo.memberships(user.id, user.collegeId);
+  return {
+    communities,
+    viewer: {
+      userId: user.id,
+      collegeId: user.collegeId,
+      academicYear,
+      branch: p.branch,
+      division: p.division,
+      groups: communities.map((c) => c.id),
+    },
+  };
+}
+export function canView(u: Viewer, p: Post) {
+  if (u.collegeId !== p.collegeId || p.status !== "ACTIVE" || p.deletedAt)
+    return false;
+  const branch = p.branch === u.branch,
+    year = p.academicYear === u.academicYear;
+  switch (p.visibility) {
+    case "COLLEGE":
+      return true;
+    case "YEAR":
+      return year;
+    case "BRANCH":
+      return branch;
+    case "DIVISION":
+      return year && branch && p.division === u.division;
+    case "COMMUNITY":
+      return !!p.communityId && u.groups.includes(p.communityId);
+  }
+}
+type Row = Awaited<ReturnType<typeof repo.hydrate>>[number];
+type CommentRow = Awaited<ReturnType<typeof repo.comments>>[number];
+function base(p: Row | CommentRow) {
+  const { id, body, isAnonymous, score } = p;
+  const author = isAnonymous
+    ? { anonymous: true, name: p.alias?.displayName ?? "Anonymous" }
+    : {
+        anonymous: false,
+        name: p.author.profile?.fullName ?? "Student",
+        id: p.authorId,
+        badges: [],
+      };
+  return {
+    id,
+    body,
+    isAnonymous,
+    score,
+    author,
+    createdAt: p.createdAt.toISOString(),
+  };
+}
+export function toPublicComment(p: CommentRow) {
+  return f.publicComment.parse({ ...base(p), parentId: p.parentId });
+}
+export function toPublicPost(p: Row, u: Viewer) {
+  if (!p || !canView(u, p)) throw new Denied("NOT_FOUND", 404);
+  const { type, title, visibility, communityId, myVote, commentCount } = p;
+  return f.publicPost.parse({
+    ...base(p),
+    type,
+    title,
+    visibility,
+    communityId,
+    commentCount,
+    myVote,
+    bookmarked: !!p.bookmarks.length,
+    image: type === "IMAGE" ? media.imageUrl(p.id, u.userId) : null,
+    options: p.options.map((o) => ({
+      id: o.id,
+      label: o.label,
+      count: o._count.votes,
+      chosen: !!o.votes.length,
+    })),
+  });
+}
+function paginate<T extends { id: string }>(rows: T[], limit: number) {
+  const data = rows.slice(0, limit);
+  return { data, nextCursor: rows.length > limit ? data[limit - 1].id : null };
+}
+export async function list(user: Account, q: f.Query) {
+  const { viewer, communities } = await audience(user);
+  const { data, nextCursor } = paginate(await repo.ranked(viewer, q), q.limit);
+  const posts = await repo.hydrate(
+    viewer,
+    data.map((p) => p.id),
+  );
+  const people = q.q ? await repo.people(user.collegeId, q.q) : [];
+  return f.feed.parse({
+    data: posts.map((p) => toPublicPost(p, viewer)),
+    nextCursor,
+    communities,
+    people: people.map((p) => ({ id: p.userId, name: p.fullName })),
+  });
+}
+const view = async (u: Viewer, id: string) =>
+  toPublicPost((await repo.hydrate(u, [id]))[0], u);
+export async function publish(user: Account, input: f.Draft) {
+  const { viewer } = await audience(user);
+  if (input.communityId && !viewer.groups.includes(input.communityId))
+    throw new Denied("FORBIDDEN", 403);
+  const id = randomUUID();
+  const bytes = input.image ? await media.prepare(id, input.image) : undefined;
+  return repo.atomic(async () => {
+    await repo.publish(viewer, id, input, bytes);
+    return view(viewer, id);
+  });
+}
+async function scoped<T>(
+  user: Account,
+  id: string,
+  lock: boolean,
+  action: (u: Viewer) => Promise<T>,
+) {
+  return repo.atomic(async () => {
+    const { viewer } = await audience(user);
+    const row = await repo.visible(viewer, id, lock);
+    if (!row || !canView(viewer, row)) throw new Denied("NOT_FOUND", 404);
+    return action(viewer);
+  });
+}
+export const detail = (user: Account, id: string) =>
+  scoped(user, id, false, (u) => view(u, id));
+export const comments = (
+  user: Account,
+  id: string,
+  q: z.infer<typeof f.page>,
+) =>
+  scoped(user, id, false, async () => {
+    const { data, nextCursor } = paginate(
+      await repo.comments(id, q.limit, q.cursor),
+      q.limit,
+    );
+    return f.thread.parse({ data: data.map(toPublicComment), nextCursor });
+  });
+export const reply = (
+  user: Account,
+  id: string,
+  input: z.infer<typeof f.comment>,
+) =>
+  scoped(user, id, true, async () => {
+    const row = await repo.reply(id, user.id, input);
+    if (!row) throw new Denied("VALIDATION", 400);
+    return toPublicComment(row);
+  });
+export const vote = (
+  user: Account,
+  id: string,
+  { value }: z.infer<typeof f.vote>,
+) =>
+  scoped(user, id, true, async (u) => {
+    await repo.vote(user.id, id, value);
+    return view(u, id);
+  });
+export const choose = (
+  user: Account,
+  id: string,
+  { optionId }: z.infer<typeof f.poll>,
+) =>
+  scoped(user, id, true, async (u) => {
+    const result = await repo.choose(user.id, id, optionId);
+    if (result === "invalid") throw new Denied("VALIDATION", 400);
+    if (result === "duplicate") throw new Denied("CONFLICT", 409);
+    return view(u, id);
+  });
+export const bookmark = (user: Account, id: string, save: boolean) =>
+  scoped(user, id, true, async (u) => {
+    await repo.bookmark(user.id, id, save);
+    return view(u, id);
+  });
+export const report = (
+  user: Account,
+  id: string,
+  { reason, note }: z.infer<typeof f.report>,
+) =>
+  scoped(user, id, true, async (u) => {
+    await repo.report(u, id, reason, note);
+    return f.ok.parse({ ok: true });
+  });
+export async function image(
+  user: Account,
+  id: string,
+  { expires, sig }: z.infer<typeof f.signed>,
+) {
+  media.verifyImage(id, user.id, expires, sig);
+  const row = await scoped(user, id, false, () => repo.attachment(id));
+  if (!row) throw new Denied("NOT_FOUND", 404);
+  return row.bytes ?? media.download(id);
+}

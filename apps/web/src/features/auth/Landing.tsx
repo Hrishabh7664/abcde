@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { emailSchemas } from "@campus/shared/src/auth";
+import { branchNames, emailSchemas } from "@campus/shared/src/auth";
 import Brand from "../../components/Brand";
 export default function Landing({ domain }: { domain: string }) {
   const schemas = emailSchemas(domain);
@@ -150,7 +150,7 @@ export default function Landing({ domain }: { domain: string }) {
                       Branch
                       <select name="branch">
                         <option value={info.branch}>
-                          {info.branch.toUpperCase()}
+                          {branchNames[info.branch]}
                         </option>
                       </select>
                     </label>

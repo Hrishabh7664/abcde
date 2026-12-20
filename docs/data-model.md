@@ -20,15 +20,24 @@ composite primary key. StudentProfile.userId is its primary key. bio and avatarU
 Store branch as a String and division as VARCHAR(4). Migration 0002 enforces the branch list. Academic year
 rolls over July 1 UTC per [ADR-0016](adr/0016-branch-codes-and-program-durations.md).
 
+## Phase 2 Feed
+
+- Post(id, collegeId, authorId, communityId?, type, visibility, branch, academicYear, division, isAnonymous, aliasId?, title?, body, score, commentCount, status, createdAt, editedAt?, deletedAt?). Snapshot academic year, branch and division at creation. Division combines all three.
+- Comment(id, postId, parentId?, authorId, isAnonymous, aliasId?, body, score, createdAt, deletedAt?). Replies inherit post access.
+- AnonymousAlias(id, threadKey, authorId, displayName) unique per post and author.
+- Vote(userId, targetType, targetId, value) keyed by voter and target, value is +1 or -1.
+- PollOption(id, postId, label, order) ordered per post. PollVote(postId, optionId, userId) references the matching pair and permits one choice per post and voter.
+- Bookmark(userId, postId, deletedAt?) keyed by user and post.
+- Attachment(postId, bytes?) uses local bytes or private storage keyed by post.
+- Report(id, reporterId, targetType, targetId, reason, note?, status, createdAt) and AuditLog(id, collegeId, actorId, action, targetId, createdAt) append together.
+- Community(id, collegeId, name, slug) and CommunityMember(communityId, userId) support member-only audiences. Phase 3 extends both.
+
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain
 AnonymousAlias by threadKey and authorId.
 
 Entity | Proposed unique key
 ---|---
-Vote | userId, targetType, targetId
-PollVote | userId, pollId
-Bookmark | userId, targetType, targetId
 CommunityMember | communityId, userId
 RoomMember | roomId, userId
 Friendship | ordered pair of user IDs

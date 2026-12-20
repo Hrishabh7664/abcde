@@ -100,3 +100,11 @@ with a staging base. Give each PR an isolated schema and restricted role on the
 staging Postgres instance, separate secrets and no access to live student records.
 Review untrusted changes before provisioning. Ensure the preview and its schema
 are cleaned up after merge or close. Follow the migration guide for rollbacks.
+## Feed images
+
+Local development supports images with PostgreSQL alone. For production, set
+S3_BUCKET_URL to the HTTPS bucket root, S3_REGION, S3_ACCESS_KEY_ID and
+S3_SECRET_ACCESS_KEY on web. Keep the bucket private. Only the feed/ prefix
+needs read and write access. See [ADR-0019](docs/adr/0019-feed-media.md).
+Images must be JPEG, PNG or WebP up to 5 MiB. The server strips metadata and
+re-encodes the image before storing it.

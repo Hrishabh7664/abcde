@@ -18,7 +18,7 @@ See [decisions](docs/DECISIONS.md) and the [agent playbook](docs/agent-playbook.
 Section | Route | Feature dir | Spec | ADRs
 ---|---|---|---|---
 Auth+shell | /login | auth | 001 | 0002, 0003, 0007, 0016, 0017
-Feed | /feed | feed | 002 | 0007, 0011
+Feed | /feed | feed | 002 | 0007, 0011, [0019](docs/adr/0019-feed-media.md)
 Communities | /communities, /c/[slug] | communities | 003 | 0010
 Confessions | /confessions | confessions | 004 | 0004, 0009
 College Corner | /corner | corner | 005 | 0007

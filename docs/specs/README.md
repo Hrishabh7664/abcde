@@ -3,7 +3,7 @@
 | # | Spec | Status |
 ---|---|---
 001 | [Auth and shell](001-auth-and-shell.md) | APPROVED
-002 | Feed | DRAFT
+002 | [Feed](002-feed.md) | APPROVED
 003 | Communities | DRAFT
 004 | Confessions | DRAFT
 005 | College Corner | DRAFT

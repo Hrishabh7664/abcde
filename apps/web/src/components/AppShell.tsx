@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { navigation, sectionForPath } from "../lib/sections";
+import Feed from "../features/feed/Feed";
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
@@ -40,6 +41,7 @@ export default function AppShell({ path }: { path: string }) {
         {error && <p role="alert">Sign-out failed. Try again.</p>}
         <p className="kicker">TSDCEM / CampusHub</p>
         <h1>{title}</h1>
+        {active === "feed" && <Feed />}
       </main>
     </div>
   );

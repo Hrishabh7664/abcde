@@ -5,7 +5,7 @@ import { loginSchema, signupSchema } from "@campus/shared/src/auth";
 import { lifetime, type Actor } from "@campus/shared/src/session";
 import * as auth from "./services/auth";
 import { limit } from "./services/limits";
-const json = (data: unknown, status = 200) =>
+export const json = (data: unknown, status = 200) =>
   NextResponse.json(data, {
     status,
     headers: { "Cache-Control": "private, no-store" },
@@ -31,7 +31,29 @@ function checkInternal(req: NextRequest) {
   )
     throw new auth.Denied("FORBIDDEN", 403);
 }
-function withRoute<T = undefined>(
+async function readJson(req: NextRequest) {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const limit = req.nextUrl.pathname === "/api/posts" ? 7100000 : 64000;
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > limit) {
+      await reader.cancel();
+      throw new auth.Denied("VALIDATION", 400);
+    }
+    chunks.push(value);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+  } catch {
+    return null;
+  }
+}
+export function withRoute<T = undefined>(
   opts: Options<T>,
   handler: (
     input: T,
@@ -63,7 +85,10 @@ function withRoute<T = undefined>(
       if (session && !opts.rateLimit) await limit(session.current.sub, 60);
       let input: T | undefined;
       if (opts.schema) {
-        const body: unknown = await req.json().catch(() => null);
+        const body: unknown =
+          req.method === "GET"
+            ? Object.fromEntries(req.nextUrl.searchParams)
+            : await readJson(req);
         const result = opts.schema.safeParse(body);
         if (!result.success)
           return json(
@@ -85,7 +110,7 @@ function withRoute<T = undefined>(
           { error: { code: e.code, message: "Request denied." } },
           e.status,
         );
-      console.error("Auth request unavailable");
+      console.error("Request unavailable");
       return json(
         { error: { code: "AUTH_INVALID", message: "Service unavailable." } },
         503,
