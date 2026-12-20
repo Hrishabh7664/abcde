@@ -1,17 +1,69 @@
 import { useEffect, useState } from "react";
 import * as f from "@guild/shared/src/feed";
+import { helpful } from "@guild/shared/src/leaderboards";
 import Flair from "../../components/Flair";
 import { api, message } from "./api";
+function Helpful({
+  row,
+  changed,
+}: {
+  row: f.Reply;
+  changed: (row: f.Reply) => void;
+}) {
+  const [busy, wait] = useState(false),
+    [error, fail] = useState("");
+  return (
+    <>
+      <button
+        aria-pressed={row.isHelpfulByMe}
+        disabled={busy}
+        onClick={async () => {
+          wait(true);
+          fail("");
+          try {
+            const res = await fetch("/api/comments/" + row.id + "/helpful", {
+              method: row.isHelpfulByMe ? "DELETE" : "POST",
+            });
+            if (res.status === 400)
+              throw Error("Cannot mark your own comment helpful.");
+            if (!res.ok) throw Error("Could not save helpful mark.");
+            const result =
+              res.status === 204
+                ? {
+                    count: Math.max(0, row.helpfulCount - 1),
+                    isHelpfulByMe: false,
+                  }
+                : helpful.parse(await res.json());
+            changed({
+              ...row,
+              helpfulCount: result.count,
+              isHelpfulByMe: result.isHelpfulByMe,
+            });
+          } catch (e) {
+            fail(message(e));
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        Helpful ({row.helpfulCount})
+      </button>
+      {error && <small role="alert">{error}</small>}
+    </>
+  );
+}
 function Branch({
   rows,
   parent = null,
   depth = 0,
   reply,
+  changed,
 }: {
   rows: f.Reply[];
   parent?: string | null;
   depth?: number;
   reply: (row: f.Reply) => void;
+  changed: (row: f.Reply) => void;
 }) {
   const children = rows.filter((c) => c.parentId === parent);
   if (!children.length) return null;
@@ -21,7 +73,14 @@ function Branch({
       <Flair author={row.author} />
       <p className="copy">{row.body}</p>
       <button onClick={() => reply(row)}>Reply</button>
-      <Branch rows={rows} parent={row.id} depth={depth + 1} reply={reply} />
+      <Helpful row={row} changed={changed} />
+      <Branch
+        rows={rows}
+        parent={row.id}
+        depth={depth + 1}
+        reply={reply}
+        changed={changed}
+      />
     </div>
   ));
   return depth >= 3 ? (
@@ -83,7 +142,13 @@ export default function Thread({
       {!rows.length && !busy && !error && (
         <small>Be the first to comment.</small>
       )}
-      <Branch rows={rows} reply={reply} />
+      <Branch
+        rows={rows}
+        reply={reply}
+        changed={(row) =>
+          set((old) => old.map((c) => (c.id === row.id ? row : c)))
+        }
+      />
       {next && (
         <button disabled={busy} onClick={() => load(next)}>
           More comments

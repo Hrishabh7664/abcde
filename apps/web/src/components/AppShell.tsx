@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { navigation, sectionForPath } from "../lib/sections";
 import Feed from "../features/feed/Feed";
 import { Community, Communities } from "../features/communities/Communities";
@@ -13,7 +13,13 @@ import dynamic from "next/dynamic";
 const TechClub = dynamic(() => import("../features/tech-club/TechClub"));
 import Profile from "../features/profile/Profile";
 import Brand from "./Brand";
-export default function AppShell({ path }: { path: string }) {
+export default function AppShell({
+  path,
+  children,
+}: {
+  path: string;
+  children?: ReactNode;
+}) {
   const [error, setError] = useState(false);
   const active = path.split("/")[1];
   const title =
@@ -91,6 +97,7 @@ export default function AppShell({ path }: { path: string }) {
           />
         )}
         {active === "feed" && <Feed />}
+        {children}
       </main>
     </div>
   );

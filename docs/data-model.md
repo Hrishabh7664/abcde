@@ -55,7 +55,13 @@ TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). Colle
 - Extend StudentProfile with showSgpaOnProfile Boolean default false.
 - Badge(id, key unique, name, description, icon). Six seeded keys per spec 013.
 - UserBadge(userId, badgeId, awardedAt, source, periodKey) composite primary key; empty string represents no period. Cascade on user delete.
-- AcademicRecord(id, userId, semester, gpaOrPercent Decimal(4,2), verifiedById, verifiedAt), unique (userId,semester). GPA and semester checked in SQL. Latest semester takes precedence. Snapshots include verified Boolean.
+- AcademicRecord(id, userId, semester, gpaOrPercent Decimal(4,2), verifiedById, verifiedAt), unique (userId,semester). GPA and semester checked in SQL. Latest verifiedAt takes precedence, then semester and ID. Snapshots include verified Boolean.
+
+## Phase 7B
+- HelpfulMark(userId, commentId, createdAt) composite primary key, cascade on user or comment deletion. Marks inherit post visibility. Self-marks forbidden.
+- LeaderboardSnapshot(id, collegeId, board, userId, value Decimal(10,4), rank, verified, computedAt), unique (board,userId), indexed by (collegeId,board,rank). Current top 50 per board, replaced in one transaction. Academic branches and years have distinct keys.
+- AuditLog gains optional targetType and reason. Job award audit targetId encodes the composite UserBadge key. Lifetime awards use empty periodKey, are additive, and exclude self-reported academic eligibility.
+- Gaming board stays empty until GameStat is available. Community scoring excludes anonymous and deleted content.
 
 ## Later phases
 Snapshot audience keys on writes. Store anonymous authors privately and constrain

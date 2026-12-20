@@ -185,7 +185,12 @@ export async function publish(
 }
 export const attachment = (postId: string) =>
   db().attachment.findUnique({ where: { postId } });
-export async function comments(postId: string, limit: number, cursor?: string) {
+export async function comments(
+  postId: string,
+  limit: number,
+  cursor?: string,
+  userId?: string,
+) {
   const where = { postId, deletedAt: null };
   if (
     cursor &&
@@ -197,7 +202,14 @@ export async function comments(postId: string, limit: number, cursor?: string) {
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: limit + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    include: attribution,
+    include: {
+      ...attribution,
+      _count: { select: { helpfulMarks: true } },
+      helpfulMarks: {
+        where: { userId: userId ?? "" },
+        select: { userId: true },
+      },
+    },
   });
 }
 export async function reply(
@@ -225,7 +237,11 @@ export async function reply(
       isAnonymous,
       aliasId: await aliasFor(postId, authorId, isAnonymous),
     },
-    include: attribution,
+    include: {
+      ...attribution,
+      _count: { select: { helpfulMarks: true } },
+      helpfulMarks: { where: { userId: authorId }, select: { userId: true } },
+    },
   });
   await db().post.update({
     where: { id: postId },

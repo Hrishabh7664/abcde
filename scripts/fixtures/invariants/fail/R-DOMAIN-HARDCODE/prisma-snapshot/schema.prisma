@@ -1,0 +1,2 @@
+value Decimal @db.Decimal(10,4)
+contact String @default("student@db.Decimal")

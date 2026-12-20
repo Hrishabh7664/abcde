@@ -69,6 +69,7 @@ export const profile = z
       posts: z.number(),
       comments: z.number(),
       corner: z.number(),
+      helpful: z.number(),
     }),
     activity: z.array(
       z.object({

@@ -94,7 +94,11 @@ const base = z
     score: z.number(),
   })
   .strict();
-export const publicComment = base.extend({ parentId: id.nullable() });
+export const publicComment = base.extend({
+  parentId: id.nullable(),
+  helpfulCount: z.number().int().nonnegative(),
+  isHelpfulByMe: z.boolean(),
+});
 export const publicPost = base.extend({
   type: type.or(z.literal("CONFESSION")),
   title: z.string().nullable(),

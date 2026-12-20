@@ -52,7 +52,9 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await page.getByLabel("Full name").fill(profile.fullName);
   await page.getByLabel("Division").fill("A");
   await expect(page.getByLabel("Branch")).toHaveValue("it");
-  await expect(page.getByLabel("Branch")).toContainText("Information Technology");
+  await expect(page.getByLabel("Branch")).toContainText(
+    "Information Technology",
+  );
   await expect(page.getByLabel("Admission year")).toHaveValue(
     String(admissionYear),
   );
@@ -119,12 +121,14 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   expect(backgrounds.size).toBe(8);
   for (const width of [768, 767, 375]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(page.getByRole("navigation")).toHaveCSS(
+    await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCSS(
       "flex-direction",
       width < 768 ? "row" : "column",
     );
     if (width < 768)
-      await expect(page.getByRole("navigation")).toHaveCSS("bottom", "0px");
+      await expect(
+        page.getByRole("navigation", { name: "Sections" }),
+      ).toHaveCSS("bottom", "0px");
   }
   await page.getByText("Sign out", { exact: false }).click();
   await expect(page).toHaveURL(/\/login$/);

@@ -1,10 +1,17 @@
-# Slice 007A — Profile and recognition
+# Slice 007B — Leaderboards and helpful marks
 
 ## Done
+Phase 7B implements helpful marks, SQL-ranked snapshots, verified-only academic
+badge eligibility, community scoring, additive audited awards, admin recomputation
+and the server-rendered academic/community/gaming tabs. Migration 202612200009_leaderboards.
+Tests: apps/web/tests/leaderboards.integration.test.ts and browser/leaderboards.spec.ts.
+The gaming stub checks for GameStat; Phase 8 supplies authoritative results.
+
+## Phase 7A
 Phase 7A adds profile editing, verified academic imports, private self-reports,
 badge grants and batched flair attribution. Migration 202612200008_profile.
 Tests in apps/web/tests/profile.integration.test.ts, flair.test.ts and browser/profile.spec.ts.
-Phase 7B retains leaderboard computation, helpful marks and automatic awards.
+Phase 7B completed leaderboard computation, helpful marks and automatic academic/community awards.
 
 ## Phase 6
 Phase 6 adds scoped Tech Club reads, maintainer CRUD, admin role grants, soft
@@ -80,7 +87,7 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Phase 7B leaderboard computation and helpful marks per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Phase 8 gaming per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers
@@ -93,6 +100,7 @@ require dashboard configuration before deployment.
 Product renamed to Guild per ADR-0021. Use @guild/*, gu_at and gu_rt and dedicated guild_dev and guild_test databases. Campus Elite stays unchanged. ADRs 0001–0019 remain historical. The developer handles the local folder and database switch.
 
 ## New facts
+- Run pnpm job:leaderboards to refresh development snapshots, or use the ADMIN recompute endpoint for one college. Lifetime badge grants use the existing empty period key. Latest verifiedAt wins for academic values. Gaming stays empty until Phase 8.
 - Local setup seeds two college representatives. Official responses and status changes
   are separate operations. Only a moderator may reopen a resolved question.
 - The daily Corner snapshot refreshes on reads, keyed by college and UTC date.

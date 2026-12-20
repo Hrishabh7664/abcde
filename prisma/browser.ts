@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { seedBadges } from "./badges";
+import { seedLeaderboardFixtures } from "./leaderboard-fixtures";
 import argon2 from "argon2";
 import {
   currentAcademicYearStart,
@@ -89,6 +90,7 @@ async function prepare() {
         roles: { create: [{ role: "STUDENT" }, { role: "COLLEGE_REP" }] },
       },
     });
+    await seedLeaderboardFixtures(client, collegeId);
   } finally {
     await client.$disconnect();
   }

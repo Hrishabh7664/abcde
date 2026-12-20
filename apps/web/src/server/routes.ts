@@ -121,7 +121,11 @@ export function withRoute<T = undefined>(
       if (session && !opts.rateLimit) await limit(session.current.sub, 60);
       if (session && opts.userRateLimit)
         await limit(
-          session.current.sub + ":" + req.nextUrl.pathname,
+          session.current.sub +
+            ":" +
+            (req.nextUrl.pathname.endsWith("/helpful")
+              ? "/api/comments/helpful"
+              : req.nextUrl.pathname),
           opts.userRateLimit,
         );
       let input: T | undefined;

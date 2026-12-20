@@ -69,7 +69,12 @@ function base(p: Row | CommentRow) {
   };
 }
 export function toPublicComment(p: CommentRow) {
-  return f.publicComment.parse({ ...base(p), parentId: p.parentId });
+  return f.publicComment.parse({
+    ...base(p),
+    parentId: p.parentId,
+    helpfulCount: p._count.helpfulMarks,
+    isHelpfulByMe: p.helpfulMarks.length > 0,
+  });
 }
 export function toPublicPost(p: Row, u: Viewer) {
   if (!p || !canView(u, p)) throw new Denied("NOT_FOUND", 404);
@@ -164,7 +169,7 @@ export const comments = (
 ) =>
   scoped(user, id, false, async () => {
     const { data, nextCursor } = paginate(
-      await repo.comments(id, q.limit, q.cursor),
+      await repo.comments(id, q.limit, q.cursor, user.id),
       q.limit,
     );
     return f.thread.parse({ data: data.map(toPublicComment), nextCursor });

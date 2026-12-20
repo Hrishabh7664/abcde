@@ -17,42 +17,45 @@ enum Role {
 }
 
 model College {
-  techPosts       TechClubPost[]
-  id              String           @id @default(cuid())
-  name            String
-  emailDomain     String           @unique
-  users           User[]
-  posts           Post[]
-  groups          Community[]
-  cornerSnapshots CornerSnapshot[]
+  leaderboardSnapshots LeaderboardSnapshot[]
+  techPosts            TechClubPost[]
+  id                   String                @id @default(cuid())
+  name                 String
+  emailDomain          String                @unique
+  users                User[]
+  posts                Post[]
+  groups               Community[]
+  cornerSnapshots      CornerSnapshot[]
 }
 
 model User {
-  badges          UserBadge[]
-  academicRecords AcademicRecord[]           @relation("AcademicStudent")
-  verifiedRecords AcademicRecord[]           @relation("AcademicVerifier")
-  selfReport      StudentAcademicSelfReport?
-  techPosts       TechClubPost[]
-  responses       OfficialResponse[]
-  id              String                     @id @default(cuid())
-  collegeId       String
-  college         College                    @relation(fields: [collegeId], references: [id])
-  email           String
-  passwordHash    String
-  ver             Int                        @default(0)
-  emailVerifiedAt DateTime?
-  createdAt       DateTime                   @default(now())
-  roles           UserRole[]
-  profile         StudentProfile?
-  posts           Post[]
-  comments        Comment[]
-  votes           Vote[]
-  pollVotes       PollVote[]
-  bookmarks       Bookmark[]
-  aliases         AnonymousAlias[]
-  reports         Report[]
-  memberships     CommunityMember[]
-  ownedGroups     Community[]
+  helpfulMarks         HelpfulMark[]
+  leaderboardSnapshots LeaderboardSnapshot[]
+  badges               UserBadge[]
+  academicRecords      AcademicRecord[]           @relation("AcademicStudent")
+  verifiedRecords      AcademicRecord[]           @relation("AcademicVerifier")
+  selfReport           StudentAcademicSelfReport?
+  techPosts            TechClubPost[]
+  responses            OfficialResponse[]
+  id                   String                     @id @default(cuid())
+  collegeId            String
+  college              College                    @relation(fields: [collegeId], references: [id])
+  email                String
+  passwordHash         String
+  ver                  Int                        @default(0)
+  emailVerifiedAt      DateTime?
+  createdAt            DateTime                   @default(now())
+  roles                UserRole[]
+  profile              StudentProfile?
+  posts                Post[]
+  comments             Comment[]
+  votes                Vote[]
+  pollVotes            PollVote[]
+  bookmarks            Bookmark[]
+  aliases              AnonymousAlias[]
+  reports              Report[]
+  memberships          CommunityMember[]
+  ownedGroups          Community[]
 
   @@unique([collegeId, email])
 }
@@ -208,21 +211,22 @@ model AnonymousAlias {
 }
 
 model Comment {
-  id          String          @id @default(cuid())
-  postId      String
-  post        Post            @relation(fields: [postId], references: [id])
-  parentId    String?
-  parent      Comment?        @relation("tree", fields: [parentId], references: [id])
-  replies     Comment[]       @relation("tree")
-  authorId    String
-  author      User            @relation(fields: [authorId], references: [id])
-  isAnonymous Boolean         @default(false)
-  aliasId     String?
-  alias       AnonymousAlias? @relation(fields: [aliasId], references: [id])
-  body        String
-  score       Int             @default(0)
-  createdAt   DateTime        @default(now())
-  deletedAt   DateTime?
+  helpfulMarks HelpfulMark[]
+  id           String          @id @default(cuid())
+  postId       String
+  post         Post            @relation(fields: [postId], references: [id])
+  parentId     String?
+  parent       Comment?        @relation("tree", fields: [parentId], references: [id])
+  replies      Comment[]       @relation("tree")
+  authorId     String
+  author       User            @relation(fields: [authorId], references: [id])
+  isAnonymous  Boolean         @default(false)
+  aliasId      String?
+  alias        AnonymousAlias? @relation(fields: [aliasId], references: [id])
+  body         String
+  score        Int             @default(0)
+  createdAt    DateTime        @default(now())
+  deletedAt    DateTime?
 
   @@index([postId, createdAt])
 }
@@ -282,12 +286,14 @@ model Report {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  collegeId String
-  actorId   String
-  action    String
-  targetId  String
-  createdAt DateTime @default(now())
+  targetType String?
+  reason     String?
+  id         String   @id @default(cuid())
+  collegeId  String
+  actorId    String
+  action     String
+  targetId   String
+  createdAt  DateTime @default(now())
 }
 
 enum QuestionStatus {
@@ -386,4 +392,32 @@ model StudentAcademicSelfReport {
   semester   Int?
   reportedAt DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model HelpfulMark {
+  userId    String
+  commentId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, commentId])
+  @@index([commentId])
+}
+
+model LeaderboardSnapshot {
+  id         String   @id @default(cuid())
+  collegeId  String
+  college    College  @relation(fields: [collegeId], references: [id])
+  board      String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value      Decimal  @db.Decimal(10, 4)
+  rank       Int
+  verified   Boolean  @default(false)
+  computedAt DateTime @default(now())
+
+  @@unique([board, userId])
+  @@index([collegeId, board, rank])
+  @@index([board, rank])
 }

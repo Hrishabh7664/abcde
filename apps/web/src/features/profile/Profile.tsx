@@ -196,7 +196,7 @@ export default function Profile({
         <h3>Activity stats</h3>
         <p>
           {p.stats.posts} posts · {p.stats.comments} comments · {p.stats.corner}{" "}
-          corner questions
+          corner questions · {p.stats.helpful} helpful marks
         </p>
       </div>
       <div className="paper">

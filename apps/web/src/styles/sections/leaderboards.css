@@ -10,3 +10,120 @@
   --shadow: 0 12px 36px #0001;
   --font-display: Georgia, serif;
 }
+
+.shell[data-section="leaderboards"] main {
+  min-width: 0;
+  max-width: 1100px;
+  width: 100%;
+  margin: auto;
+  padding: 32px clamp(14px, 4vw, 52px) 112px;
+}
+.shell[data-section="leaderboards"] h1 {
+  font-size: clamp(36px, 6vw, 72px);
+}
+.rankings nav.tabs {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  box-shadow: none;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+.rankings[data-board="community"] {
+  --accent: #87e7be;
+}
+.rankings[data-board="gaming"] {
+  --accent: #b7a0ff;
+}
+.rankings .podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.rankings .podium article {
+  min-height: 175px;
+  gap: 12px;
+  border-top: 3px solid var(--accent);
+}
+.rankings [data-rank="1"] {
+  min-height: 205px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--accent) 15%, var(--bg-elevated)),
+    var(--bg-elevated)
+  );
+}
+.rankings .medal {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.rank-identity {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.rank-identity small,
+.rank-value small {
+  display: block;
+  color: var(--text-muted);
+}
+.rank-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  font-weight: 700;
+}
+.rank-identity img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.rankings .rank-value strong {
+  font-size: 24px;
+  color: var(--accent);
+}
+.rank-table {
+  overflow-x: auto;
+}
+.rank-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.rank-table th,
+.rank-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.rank-table th:last-child,
+.rank-table td:last-child {
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .rankings .podium {
+    grid-template-columns: 1fr;
+  }
+  .rankings .podium article {
+    min-height: 0;
+  }
+  .rankings nav a {
+    padding: 10px;
+  }
+  .rank-table th,
+  .rank-table td {
+    padding: 8px 4px;
+  }
+  .rank-value strong {
+    font-size: 18px;
+  }
+}

@@ -51,6 +51,7 @@ schema parameters. Keep production separate. Expect slower tests over the networ
 | pnpm test | Run guardrail fixtures, unit tests and real PostgreSQL integration tests. Each database test rolls back. |
 | pnpm test:e2e | Run Playwright against pnpm dev on 3217 and 4217 with the test schema. Stop any other dev watcher first. |
 | pnpm seed | Reuse existing development accounts and add missing ones |
+| pnpm job:leaderboards | Refresh current development rankings and grant eligible lifetime badges |
 | pnpm prisma migrate dev --name change | Author a migration using the root environment |
 | pnpm typecheck / pnpm lint / pnpm check:invariants / pnpm smoke | Check a change before review |
 

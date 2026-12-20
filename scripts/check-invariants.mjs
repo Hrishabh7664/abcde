@@ -66,7 +66,7 @@ export const RULES = [
     const input = path.endsWith('.prisma')
       ? text
           .replace(/^([ \t]*\w+[ \t]+String\??[ \t]+)@db\.VarChar(?=\(\d+\))/gm, '$1 db.VarChar')
-          .replace(/^([ \t]*\w+[ \t]+Decimal[ \t]+)@db\.Decimal(?=\(4,\s*2\)[ \t]*\r?$)/gm, '$1 db.Decimal')
+          .replace(/^([ \t]*\w+[ \t]+Decimal[ \t]+)@db\.Decimal(?=\((?:4,\s*2|10,\s*4)\)[ \t]*\r?$)/gm, '$1 db.Decimal')
           .replace(/^([ \t]*\w+[ \t]+DateTime[ \t]+)@db\.Date(?=[ \t]*\r?$)/gm, '$1 db.Date')
       : text;
     flag(input, /@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}(?![\w/-])/gi, report);

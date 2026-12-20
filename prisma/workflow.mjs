@@ -168,6 +168,9 @@ switch (command) {
     ]);
     break;
   }
+  case "leaderboards":
+    run(["exec", "tsx", "apps/web/src/jobs/compute-leaderboards.ts"]);
+    break;
   case "seed":
     run(["exec", "tsx", "prisma/seed.ts"]);
     break;

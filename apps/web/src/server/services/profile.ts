@@ -56,6 +56,7 @@ export async function view(user: Account, id = user.id) {
       posts: stats.posts,
       comments: stats.comments,
       corner: stats.corner,
+      helpful: stats.helpful,
     },
     activity: stats.rows.map((r) => ({
       ...r,

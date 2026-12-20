@@ -24,7 +24,7 @@ export function get(collegeId: string, id: string) {
       ...badgeSelect,
       selfReport: true,
       academicRecords: {
-        orderBy: [{ semester: "desc" }, { verifiedAt: "desc" }],
+        orderBy: [{ verifiedAt: "desc" }, { semester: "desc" }, { id: "desc" }],
         take: 1,
       },
     },
@@ -35,7 +35,10 @@ export async function activity(u: Viewer, id: string) {
   const sql = Prisma.sql;
   const posts = sql`SELECT id,id AS "postId",body,"createdAt",'POST' AS kind, EXISTS(SELECT 1 FROM "QuestionMeta" m WHERE m."postId"=p.id) AS corner FROM "Post" p WHERE ${visible} AND "authorId"=${id} AND NOT "isAnonymous" AND type<>'CONFESSION'`;
   const comments = sql`SELECT c.id,c."postId",c.body,c."createdAt",'COMMENT' AS kind,false AS corner FROM "Comment" c JOIN (SELECT id FROM "Post" WHERE ${visible} AND type<>'CONFESSION') p ON c."postId"=p.id WHERE c."authorId"=${id} AND NOT c."isAnonymous" AND c."deletedAt" IS NULL`;
-  const [rows, stats] = await Promise.all([
+  const [helpful, rows, stats] = await Promise.all([
+    db().$queryRaw<
+      { count: number }[]
+    >`SELECT count(*)::int AS count FROM "HelpfulMark" h JOIN (${comments}) c ON c.id=h."commentId"`,
     db().$queryRaw<
       {
         id: string;
@@ -49,7 +52,7 @@ export async function activity(u: Viewer, id: string) {
       { posts: number; comments: number; corner: number }[]
     >`SELECT count(*) FILTER(WHERE kind='POST')::int AS posts,count(*) FILTER(WHERE kind='COMMENT')::int AS comments,count(*) FILTER(WHERE corner)::int AS corner FROM (${posts} UNION ALL ${comments}) a`,
   ]);
-  return { ...stats[0], rows };
+  return { ...stats[0], rows, helpful: helpful[0].count };
 }
 export function edit(
   collegeId: string,
