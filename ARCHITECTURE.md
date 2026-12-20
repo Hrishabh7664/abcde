@@ -24,7 +24,7 @@ Feed | /feed | feed | 002 | 0007, 0011, [0019](docs/adr/0019-feed-media.md)
 Communities | /communities, /c/[slug] | communities | 003 | 0010
 Confessions | /confessions | confessions | 004 | 0004, 0009
 College Corner | /corner | corner | 005 | 0007
-Tech Club | /tech-club | tech-club | 006 | 0003
+Tech Club | /tech-club | tech-club | 006 | 0003, [0022](docs/adr/0022-tech-club-markdown.md)
 Leaderboards | /leaderboards | leaderboards | 007 | 0008
 Gaming lobby | /gaming | gaming | 008 | 0005
 Games+competition | /gaming/[game]/[roomId] | matches | 009 | 0006

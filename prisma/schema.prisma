@@ -17,6 +17,7 @@ enum Role {
 }
 
 model College {
+  techPosts       TechClubPost[]
   id              String           @id @default(cuid())
   name            String
   emailDomain     String           @unique
@@ -27,6 +28,7 @@ model College {
 }
 
 model User {
+  techPosts       TechClubPost[]
   responses       OfficialResponse[]
   id              String             @id @default(cuid())
   collegeId       String
@@ -322,4 +324,18 @@ model CornerSnapshot {
   updatedAt DateTime @updatedAt
 
   @@id([collegeId, day])
+}
+
+model TechClubPost {
+  id        String    @id @default(cuid())
+  collegeId String
+  college   College   @relation(fields: [collegeId], references: [id])
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id])
+  title     String
+  body      String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  @@index([collegeId, deletedAt, createdAt, id])
 }

@@ -46,6 +46,9 @@ Post.type gains CONFESSION. Require an anonymous alias, college scope, no title 
 - OfficialResponse(id, postId FK, repUserId FK, body, isVerified, createdAt). Verified representative replies stay separate from student comments. Responses and status transitions append AuditLog rows.
 - CornerSnapshot(collegeId FK, day, rankings JSON, updatedAt) keyed by college and UTC day. Refresh on leaderboard reads, retaining prior days. Store up to 50 post IDs with SQL rank and support (net votes + student comment count). Break ties by creation time, then ID, both descending.
 
+## Phase 6 Tech Club
+TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). College-scoped active posts. Markdown source is rendered safely per ADR-0022. Writes require MAINTAINER; ADMIN grants that role to existing students. Mutations and grants append AuditLog.
+
 ## Recognition (Phase 7, ADR-0020)
 - StudentAcademicSelfReport(userId PK/FK, sgpa Decimal(3,2), semester Int?, reportedAt, updatedAt). One upsertable, non-authoritative row per user.
   Implementation note: use Decimal(4,2) with a 0.00–10.00 check because the proposed Decimal(3,2) cannot represent 10.00.

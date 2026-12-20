@@ -24,6 +24,29 @@ async function prepare() {
       "corner.representative_it_" + admissionYear + "@" + defaultDomain;
     const collegeId = college.id;
     await client.user.upsert({
+      where: {
+        collegeId_email: {
+          collegeId,
+          email: "tech.maintainer_it_" + admissionYear + "@" + defaultDomain,
+        },
+      },
+      update: {},
+      create: {
+        collegeId,
+        email: "tech.maintainer_it_" + admissionYear + "@" + defaultDomain,
+        passwordHash: await argon2.hash("Synthetic-Tech-123"),
+        profile: {
+          create: {
+            admissionYear,
+            branch: "it",
+            division: "A",
+            fullName: "Test Maintainer",
+          },
+        },
+        roles: { create: [{ role: "STUDENT" }, { role: "MAINTAINER" }] },
+      },
+    });
+    await client.user.upsert({
       where: { collegeId_email: { collegeId, email } },
       update: {},
       create: {

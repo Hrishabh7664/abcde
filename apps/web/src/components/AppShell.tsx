@@ -9,6 +9,8 @@ import Confessions, { Daily } from "../features/confessions/Confessions";
 import Card from "../features/feed/Card";
 import Corner from "../features/corner/Corner";
 import Thread from "../features/feed/Thread";
+import dynamic from "next/dynamic";
+const TechClub = dynamic(() => import("../features/tech-club/TechClub"));
 import Brand from "./Brand";
 export default function AppShell({ path }: { path: string }) {
   const [error, setError] = useState(false);
@@ -79,6 +81,7 @@ export default function AppShell({ path }: { path: string }) {
             )}
           />
         )}
+        {active === "tech-club" && <TechClub />}
         {active === "feed" && <Feed />}
       </main>
     </div>

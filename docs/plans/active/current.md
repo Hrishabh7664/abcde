@@ -1,6 +1,13 @@
-# Slice 005 — College Corner
+# Slice 006 — Tech Club
 
 ## Done
+Phase 6 adds scoped Tech Club reads, maintainer CRUD, admin role grants, soft
+deletion and safe Markdown rendering. Migration 202612200007_tech_club.
+- apps/web/tests/tech-club.integration.test.ts checks S3, S4, S8, S12, S14.
+- apps/web/tests/browser/tech-club.spec.ts checks publishing, rendering, editing,
+  student read-only access and deletion.
+
+## Phase 5
 Phase 5 adds college questions, signing, official responses, audited status changes
 and daily top-50 support snapshots. Migration 202612200006_corner adds three tables.
 - packages/shared/src/corner.test.ts covers creation inputs and forged fields.
@@ -67,7 +74,7 @@ It also verifies an authenticated Socket.IO handshake and ping through web.
 
 ## Next
 Run pnpm test:integration for isolated signup, login and account checks.
-Wait for human continuation before Tech Club spec 006 per the [plan](../../specs/000-build-all.md).
+Wait for human continuation before Leaderboards and Badges specs 007 and 013 per the [plan](../../specs/000-build-all.md).
 Use the [operations guide](../../../README.md) and [migration checklist](../../guidelines/migrations.md).
 
 ## Blockers

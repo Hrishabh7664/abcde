@@ -7,7 +7,7 @@
 003 | [Communities](003-communities.md) | APPROVED
 004 | [Confessions](004-confessions.md) | APPROVED
 005 | [College Corner](005-college-corner.md) | APPROVED
-006 | Tech Club | DRAFT
+006 | [Tech Club](006-tech-club.md) | APPROVED
 007 | Leaderboards | DRAFT
 008 | Gaming lobby | DRAFT
 009 | Games and competition | DRAFT
