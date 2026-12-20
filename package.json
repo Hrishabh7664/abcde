@@ -1,13 +1,15 @@
 {
+  "name": "guild",
+  "description": "Guild student platform for TSDCEM",
   "scripts": {
     "check:invariants": "node scripts/check-invariants.mjs",
     "check:invariants:selftest": "node scripts/check-invariants.selftest.mjs",
     "smoke": "node scripts/smoke-future-session.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.base.json && pnpm --filter web exec tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.base.json && pnpm --filter @guild/web exec tsc --noEmit",
     "lint": "eslint .",
     "test": "node prisma/workflow.mjs test",
     "dev": "node prisma/workflow.mjs dev",
-    "build": "pnpm --filter web build && pnpm --filter realtime build",
+    "build": "pnpm --filter @guild/web build && pnpm --filter @guild/realtime build",
     "test:e2e": "node prisma/workflow.mjs test:e2e",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "pnpm seed",

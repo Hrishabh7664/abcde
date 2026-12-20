@@ -47,7 +47,7 @@ importers:
 
   apps/realtime:
     dependencies:
-      '@campus/shared':
+      '@guild/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       socket.io:
@@ -59,7 +59,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@campus/shared':
+      '@guild/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@hookform/resolvers':

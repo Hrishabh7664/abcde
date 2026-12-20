@@ -1,6 +1,6 @@
 import { Prisma, type Post } from "@prisma/client";
 import { randomUUID } from "node:crypto";
-import type { Query, Draft, Reply } from "@campus/shared/src/feed";
+import type { Query, Draft, Reply } from "@guild/shared/src/feed";
 export { atomic } from "./users";
 import { db } from "./users";
 export type Viewer = {

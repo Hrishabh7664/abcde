@@ -17,7 +17,7 @@ export default async function Page({
   ))
     notFound();
   const jar = await cookies();
-  const user = await authorize(jar.get("access")?.value ?? "").catch(
+  const user = await authorize(jar.get("gu_at")?.value ?? "").catch(
     () => null,
   );
   if (!user) redirect("/login");

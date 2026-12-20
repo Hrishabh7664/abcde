@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "@guild/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@campus/shared": "workspace:*",
+    "@guild/shared": "workspace:*",
     "@hookform/resolvers": "^5",
     "@prisma/client": "^6.19",
     "@types/react": "^19",

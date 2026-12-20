@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import * as f from "@campus/shared/src/feed";
+import * as f from "@guild/shared/src/feed";
 import Flair from "../../components/Flair";
 import { api, message } from "./api";
 function Branch({

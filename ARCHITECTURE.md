@@ -1,4 +1,6 @@
-# CampusHub architecture
+# Guild architecture
+
+See [ADR-0021](docs/adr/0021-product-rename-guild.md) for terminology in historical ADRs.
 
 ## System context
 Browser <-> apps/web <-> PostgreSQL via Prisma. Web sends files to S3-compatible storage.

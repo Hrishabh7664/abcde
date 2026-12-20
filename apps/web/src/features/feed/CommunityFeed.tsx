@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { feed, ok, type Post } from "@campus/shared/src/feed";
-import { removal, type Group } from "@campus/shared/src/communities";
+import { feed, ok, type Post } from "@guild/shared/src/feed";
+import { removal, type Group } from "@guild/shared/src/communities";
 import Composer from "./Composer";
 import Card from "./Card";
 import { message } from "./api";

@@ -10,7 +10,7 @@ export default function Brand() {
           strokeLinejoin="round"
         />
       </svg>
-      CampusHub
+      Guild
     </strong>
   );
 }

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import * as c from "@campus/shared/src/communities";
+import * as c from "@guild/shared/src/communities";
 import * as repo from "../repositories/communities";
 import { atomic, type Account } from "../repositories/users";
 import { Denied } from "./auth";

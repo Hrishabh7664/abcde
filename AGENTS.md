@@ -1,11 +1,11 @@
-# AGENTS.md — CampusHub operating contract
+# AGENTS.md — Guild operating contract
 
 Read this file first. It is the contract for any agent working in this repo.
 If a chat prompt conflicts with this file, this file wins.
 If this file conflicts with a reviewed spec, STOP and ask.
 
 ## Product
-CampusHub — private, college-only social + gaming hub for TSDCEM students.
+Guild — private, college-only social + gaming hub for TSDCEM students.
 Require the ADR-0016 student email format. Manual verification is optional for access.
 Surfaces: Feed, Communities, Personal (DM + group chat), Gaming, Confessions,
 College Corner, Tech Club, Leaderboards. One app shell whose theme changes per section.

@@ -6,7 +6,7 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import {
   currentAcademicYearStart,
   defaultDomain,
-} from "@campus/shared/src/auth";
+} from "@guild/shared/src/auth";
 import { inTransaction } from "../src/server/repositories/users";
 import { POST as signup } from "../src/app/api/auth/signup/route";
 import { POST as login } from "../src/app/api/auth/login/route";
@@ -34,9 +34,9 @@ function postgresTest(
     if (
       !url ||
       process.env.DATABASE_URL !== url ||
-      new URL(url).searchParams.get("schema") !== "campushub_test"
+      new URL(url).searchParams.get("schema") !== "guild_test"
     )
-      throw Error("A dedicated campushub_test connection is required");
+      throw Error("A dedicated guild_test connection is required");
     const client = new PrismaClient({ datasourceUrl: url });
     t.after(() => client.$disconnect());
     const suffix = Array.from(randomBytes(12), (n) =>
@@ -89,7 +89,7 @@ async function signIn(email: string, password: string) {
     context,
   );
   assert.equal(res.status, 200);
-  const token = res.cookies.get("access")?.value;
+  const token = res.cookies.get("gu_at")?.value;
   assert.ok(token);
   return token;
 }
@@ -132,7 +132,7 @@ postgresTest(
     const token = await signIn(email, password);
     const response = await me(
       new NextRequest("https://localhost/api/me", {
-        headers: { cookie: "access=" + token },
+        headers: { cookie: "gu_at=" + token },
       }),
       context,
     );
@@ -156,7 +156,7 @@ postgresTest(
     const row = await find(tx, email);
     const res = await me(
       new NextRequest("https://localhost/api/me", {
-        headers: { cookie: "access=" + token },
+        headers: { cookie: "gu_at=" + token },
       }),
       context,
     );

@@ -3,8 +3,8 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { z } from "zod";
-import * as c from "@campus/shared/src/communities";
-import { id } from "@campus/shared/src/feed";
+import * as c from "@guild/shared/src/communities";
+import { id } from "@guild/shared/src/feed";
 async function request<T>(
   schema: z.ZodType<T>,
   path: string,

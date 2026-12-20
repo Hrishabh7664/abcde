@@ -1,4 +1,4 @@
-import type { Post } from "@campus/shared/src/feed";
+import type { Post } from "@guild/shared/src/feed";
 export default function Flair({ author }: { author: Post["author"] }) {
   return (
     <strong>

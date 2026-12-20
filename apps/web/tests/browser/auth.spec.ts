@@ -22,6 +22,8 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
       requests.push(request.method());
   });
   await page.goto("/");
+  await expect(page.locator(".brand")).toHaveText("Guild");
+  await expect(page).toHaveTitle(/Guild/);
   await expect(
     page.getByText(
       "made for the students of tsdcem by the student of tsdcem 😉",
@@ -41,7 +43,7 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(
     (await page.context().cookies()).filter((c) =>
-      ["access", "refresh"].includes(c.name),
+      ["gu_at", "gu_rt"].includes(c.name),
     ),
   ).toHaveLength(0);
   expect(requests).toEqual([]);
@@ -63,14 +65,14 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/feed$/, { timeout: 30000 });
   const access = (await page.context().cookies()).find(
-    (c) => c.name === "access",
+    (c) => c.name === "gu_at",
   );
   if (!access) throw Error("Missing session");
   const socket = io("http://localhost:4217", {
     transports: ["websocket"],
     reconnection: false,
     extraHeaders: {
-      Cookie: "access=" + access.value,
+      Cookie: "gu_at=" + access.value,
       Origin: "http://localhost:3217",
     },
   });
@@ -129,7 +131,7 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   expect((await page.request.get("/api/me")).status()).toBe(401);
   expect(
     (await page.context().cookies()).filter((c) =>
-      ["access", "refresh"].includes(c.name),
+      ["gu_at", "gu_rt"].includes(c.name),
     ),
   ).toHaveLength(0);
 });

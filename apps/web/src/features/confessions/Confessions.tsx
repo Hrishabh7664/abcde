@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { id, type Post } from "@campus/shared/src/feed";
-import * as c from "@campus/shared/src/confessions";
+import { id, type Post } from "@guild/shared/src/feed";
+import * as c from "@guild/shared/src/confessions";
 async function request(path: string, body?: string) {
   const res = await fetch(
     "/api/confessions" + path,

@@ -1,16 +1,16 @@
 import { PrismaClient, Prisma } from "@prisma/client";
-import { defaultDomain, type Signup } from "@campus/shared/src/auth";
-import type { Actor } from "@campus/shared/src/session";
+import { defaultDomain, type Signup } from "@guild/shared/src/auth";
+import type { Actor } from "@guild/shared/src/session";
 import { enroll } from "./enrollment";
 import { AsyncLocalStorage } from "node:async_hooks";
 const domain = process.env.ALLOWED_EMAIL_DOMAIN ?? defaultDomain;
 const cols = { roles: true, profile: true } as const;
 export type Account = Prisma.UserGetPayload<{ include: typeof cols }>;
 const globalStore = globalThis as typeof globalThis & {
-  campusDB?: PrismaClient;
+  guildDB?: PrismaClient;
 };
 const transactions = new AsyncLocalStorage<Prisma.TransactionClient>();
-const rootClient = () => (globalStore.campusDB ??= new PrismaClient());
+const rootClient = () => (globalStore.guildDB ??= new PrismaClient());
 export const db = () => transactions.getStore() ?? rootClient();
 export function atomic<T>(work: () => Promise<T>) {
   if (transactions.getStore()) return work();

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Image from "next/image";
-import * as f from "@campus/shared/src/feed";
+import * as f from "@guild/shared/src/feed";
 import Flair from "../../components/Flair";
 import Thread from "./Thread";
 import { api, message } from "./api";

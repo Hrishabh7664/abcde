@@ -47,7 +47,7 @@ export default function AppShell({ path }: { path: string }) {
       </nav>
       <main>
         {error && <p role="alert">Sign-out failed. Try again.</p>}
-        <p className="kicker">TSDCEM / CampusHub</p>
+        <p className="kicker">TSDCEM / Guild</p>
         {active !== "c" && <h1>{title}</h1>}
         {active === "communities" && <Communities />}
         {active === "c" && (

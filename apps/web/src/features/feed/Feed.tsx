@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import * as f from "@campus/shared/src/feed";
+import * as f from "@guild/shared/src/feed";
 import { api, message } from "./api";
 import Composer from "./Composer";
 import Card from "./Card";

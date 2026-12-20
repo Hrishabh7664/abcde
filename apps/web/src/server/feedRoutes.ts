@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import * as f from "@campus/shared/src/feed";
+import * as f from "@guild/shared/src/feed";
 import { json, withRoute } from "./routes";
 import { Denied } from "./services/auth";
 import * as service from "./services/feed";

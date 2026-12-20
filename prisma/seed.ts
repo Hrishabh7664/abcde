@@ -15,7 +15,7 @@ async function seed() {
   const url = new URL(process.env.DATABASE_URL ?? "");
   if (
     process.env.NODE_ENV === "production" ||
-    url.searchParams.get("schema") !== "campushub_dev" ||
+    url.searchParams.get("schema") !== "guild_dev" ||
     (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
       !url.hostname.endsWith(".neon.tech"))
   )

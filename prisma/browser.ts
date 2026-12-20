@@ -5,7 +5,7 @@ async function prepare() {
   if (
     !url ||
     url !== process.env.DATABASE_URL ||
-    new URL(url).searchParams.get("schema") !== "campushub_test"
+    new URL(url).searchParams.get("schema") !== "guild_test"
   )
     throw Error("Invalid test database");
   const client = new PrismaClient({ datasourceUrl: url });

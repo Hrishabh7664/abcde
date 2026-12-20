@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Post } from "@prisma/client";
 import type { z } from "zod";
-import { academicYearFromAdmission } from "@campus/shared/src/branches";
-import * as f from "@campus/shared/src/feed";
+import { academicYearFromAdmission } from "@guild/shared/src/branches";
+import * as f from "@guild/shared/src/feed";
 import * as repo from "../repositories/feed";
 import type { Viewer } from "../repositories/feed";
 import type { Account } from "../repositories/users";

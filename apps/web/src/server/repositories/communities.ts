@@ -4,7 +4,7 @@ import {
   slugBase,
   type Filter,
   type Details,
-} from "@campus/shared/src/communities";
+} from "@guild/shared/src/communities";
 import type { Prisma } from "@prisma/client";
 type Scope = { collegeId: string; id: string };
 function visible(u: Scope, tab?: Filter["tab"]): Prisma.CommunityWhereInput {

@@ -1,5 +1,5 @@
 import { Server } from "socket.io";
-import { verify } from "@campus/shared/src/session";
+import { verify } from "@guild/shared/src/session";
 export async function webSession(access: string) {
   const token = process.env.INTERNAL_SERVICE_TOKEN;
   if (!token) throw Error("Missing service token");
@@ -10,7 +10,7 @@ export async function webSession(access: string) {
     ),
     {
       method: "POST",
-      headers: { authorization: "Bearer " + token, cookie: "access=" + access },
+      headers: { authorization: "Bearer " + token, cookie: "gu_at=" + access },
       redirect: "error",
       signal: AbortSignal.timeout(5000),
     },
@@ -29,7 +29,7 @@ export function createPresence(check = webSession) {
     try {
       const access =
         socket.handshake.headers.cookie?.match(
-          /(?:^|;\s*)access=([^;]+)/,
+          /(?:^|;\s*)gu_at=([^;]+)/,
         )?.[1] ?? "";
       const actor = await verify(access, "access");
       if ((await check(access)) !== actor.sub) throw Error();

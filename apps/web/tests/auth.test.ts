@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 import {
   currentAcademicYearStart,
   defaultDomain,
-} from "@campus/shared/src/auth";
+} from "@guild/shared/src/auth";
 import { randomBytes } from "node:crypto";
 const secret = () => randomBytes(36).toString("hex");
 Object.assign(process.env, {
@@ -21,7 +21,7 @@ it("S1 S2 S3 S11 auth routes in a rolled back PostgreSQL transaction", async (t)
   const url = process.env.TEST_DATABASE_URL;
   if (
     !url ||
-    new URL(url).searchParams.get("schema") !== "campushub_test" ||
+    new URL(url).searchParams.get("schema") !== "guild_test" ||
     process.env.DATABASE_URL !== url
   )
     throw Error("Test schema required");
@@ -128,9 +128,16 @@ it("S1 S2 S3 S11 auth routes in a rolled back PostgreSQL transaction", async (t)
               .join("; ");
           }
           const cookie = jar(login);
+          assert.deepEqual(
+            login.cookies
+              .getAll()
+              .map((c) => c.name)
+              .sort(),
+            ["gu_at", "gu_rt"],
+          );
           for (const c of login.cookies.getAll()) {
             assert.ok(c.httpOnly && c.secure && c.sameSite === "lax");
-            assert.equal(c.maxAge, c.name === "access" ? 900 : 2592000);
+            assert.equal(c.maxAge, c.name === "gu_at" ? 900 : 2592000);
           }
           const me = await (await call(api.me, undefined, cookie)).json();
           assert.deepEqual(me.roles, ["STUDENT"]);

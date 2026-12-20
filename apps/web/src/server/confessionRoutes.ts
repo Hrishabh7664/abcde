@@ -1,5 +1,5 @@
-import * as c from "@campus/shared/src/confessions";
-import { comment, id } from "@campus/shared/src/feed";
+import * as c from "@guild/shared/src/confessions";
+import { comment, id } from "@guild/shared/src/feed";
 import { withRoute, json } from "./routes";
 import * as feed from "./services/feed";
 import { Denied } from "./services/auth";

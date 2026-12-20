@@ -3,8 +3,8 @@ import { it, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
-import { currentAcademicYearStart } from "@campus/shared/src/branches";
-import * as schema from "@campus/shared/src/feed";
+import { currentAcademicYearStart } from "@guild/shared/src/branches";
+import * as schema from "@guild/shared/src/feed";
 import * as feed from "../src/server/services/feed";
 import type { Account } from "../src/server/repositories/users";
 import { atomic, inTransaction } from "../src/server/repositories/users";
@@ -16,7 +16,7 @@ const url = process.env.TEST_DATABASE_URL;
 if (
   !url ||
   url !== process.env.DATABASE_URL ||
-  new URL(url).searchParams.get("schema") !== "campushub_test"
+  new URL(url).searchParams.get("schema") !== "guild_test"
 )
   throw Error("Requires dedicated test schema");
 const db = new PrismaClient({ datasourceUrl: url });

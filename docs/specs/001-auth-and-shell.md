@@ -4,7 +4,7 @@
 APPROVED
 
 ## Owner
-CampusHub maintainers
+Guild maintainers
 
 ## ADRs
 0002, 0003, 0005, 0007, [0016](../adr/0016-branch-codes-and-program-durations.md), 0017

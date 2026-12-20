@@ -1,7 +1,7 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BRANCH_CODES } from "@campus/shared/src/branches";
+import { BRANCH_CODES } from "@guild/shared/src/branches";
 it("matches the database allowlist to shared codes", () => {
   const sql = readFileSync(
     "prisma/migrations/202612190002_branch_codes/migration.sql",

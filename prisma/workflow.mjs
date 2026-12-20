@@ -25,6 +25,18 @@ if (command === "unit") {
   process.exit(0);
 }
 load(".env.local");
+// Dedicated databases can omit the schema query parameter. Always pin Prisma to the expected schema.
+for (const key of ["DATABASE_URL", "TEST_DATABASE_URL"]) {
+  if (!env[key]) continue;
+  const target = new URL(env[key]);
+  if (
+    ["/guild_dev", "/guild_test"].includes(target.pathname) &&
+    !target.searchParams.has("schema")
+  ) {
+    target.searchParams.set("schema", target.pathname.slice(1));
+    env[key] = target.toString();
+  }
+}
 if (
   command === "setup" ||
   command === "dev" ||
@@ -57,7 +69,7 @@ const suite = command === "test" || command === "integration";
 if (suite && !env.TEST_DATABASE_URL) {
   if (
     env.DATABASE_URL &&
-    new URL(env.DATABASE_URL).searchParams.get("schema") === "campushub_test"
+    new URL(env.DATABASE_URL).searchParams.get("schema") === "guild_test"
   ) {
     env.TEST_DATABASE_URL = env.DATABASE_URL;
   } else if (!env.DATABASE_URL) {
@@ -76,11 +88,10 @@ const browser = command === "dev" && env.CAMPUS_E2E === "true";
 if (browser) {
   if (!env.TEST_DATABASE_URL || env.TEST_DATABASE_URL !== env.DATABASE_URL)
     throw Error("Invalid browser database");
-  validated("DATABASE_URL", "campushub_test");
+  validated("DATABASE_URL", "guild_test");
 }
-if (!test && !browser) validated("DATABASE_URL", "campushub_dev");
-if (test || command === "setup")
-  validated("TEST_DATABASE_URL", "campushub_test");
+if (!test && !browser) validated("DATABASE_URL", "guild_dev");
+if (test || command === "setup") validated("TEST_DATABASE_URL", "guild_test");
 const generated = ".env.campus";
 if (command !== "prisma") delete env.SHADOW_DATABASE_URL;
 if (command === "setup") {
@@ -89,7 +100,7 @@ if (command === "setup") {
       "Dry run: validated both schema URLs. No writes or child processes.",
     );
     console.log(
-      "pnpm install --frozen-lockfile → prisma generate → migrate deploy (campushub_dev, campushub_test) → pnpm seed",
+      "pnpm install --frozen-lockfile → prisma generate → migrate deploy (guild_dev, guild_test) → pnpm seed",
     );
     process.exit(0);
   }
@@ -135,7 +146,14 @@ switch (command) {
   case "dev": {
     const port = env.PORT ?? "3000";
     env.WEB_URL ??= "http://localhost:" + port;
-    run(["--parallel", "--filter", "web", "--filter", "realtime", "dev"]);
+    run([
+      "--parallel",
+      "--filter",
+      "@guild/web",
+      "--filter",
+      "@guild/realtime",
+      "dev",
+    ]);
     break;
   }
   case "seed":

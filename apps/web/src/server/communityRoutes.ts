@@ -1,6 +1,6 @@
 import { json, withRoute } from "./routes";
-import * as c from "@campus/shared/src/communities";
-import { id, ok, query } from "@campus/shared/src/feed";
+import * as c from "@guild/shared/src/communities";
+import { id, ok, query } from "@guild/shared/src/feed";
 import { Denied } from "./services/auth";
 import * as service from "./services/communities";
 import { list as timeline } from "./services/feed";

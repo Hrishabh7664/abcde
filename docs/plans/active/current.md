@@ -52,7 +52,7 @@ ADR-0017 covers runtime choices and ADR-0018 documents the Node test runner.
 Phase 1 operations handoff under [ADR-0015](../../adr/0015-operations-simplicity.md).
 Native PostgreSQL 16 runs on localhost. Development setup seeds one College
 and three synthetic role accounts. Integration tests run real Prisma queries
-inside a transaction on campushub_test and roll back after each test.
+inside a transaction on guild_test and roll back after each test.
 Playwright starts both watchers using the test schema on ports 3217 and 4217.
 It also verifies an authenticated Socket.IO handshake and ping through web.
 
@@ -67,6 +67,9 @@ rate limiter and the Socket.IO Redis adapter before running multiple replicas.
 Railway, repository branch protection and Dependabot security alert settings
 require dashboard configuration before deployment.
 
+## Infrastructure changes
+Product renamed to Guild per ADR-0021. Use @guild/*, gu_at and gu_rt and dedicated guild_dev and guild_test databases. Campus Elite stays unchanged. ADRs 0001–0019 remain historical. The developer handles the local folder and database switch.
+
 ## New facts
 - All group feeds use the shared serializers and SQL rankings. Check active membership
   (leftAt is null) before exposing posts. Admission year defines the academic cohort.
@@ -78,7 +81,8 @@ require dashboard configuration before deployment.
   behind a proxy that overwrites X-Real-IP and blocks direct access.
 - Rotation and logout increment User.ver across devices. Format validation
   does not prove identity. Manual verification is optional. OTP stays off.
-- This machine has a separate disposable campushub_shadow database and role.
-  The local service starts automatically and listens only on localhost.
+- The original disposable shadow database and role remain on this machine.
+  PostgreSQL starts automatically and listens only on localhost.
   Migration deployment and read-only schema comparison passed. Migration
   authoring was not run because approval review prohibited a possible reset.
+- Keep the existing local data intact until the new database connections have been verified.

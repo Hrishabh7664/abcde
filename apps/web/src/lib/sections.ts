@@ -1,4 +1,4 @@
-import type { sections } from "@campus/shared/src/auth";
+import type { sections } from "@guild/shared/src/auth";
 export const navigation = [
   ["feed", "Feed"],
   ["communities", "Communities"],

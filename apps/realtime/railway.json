@@ -10,10 +10,10 @@
       "/package.json",
       "/tsconfig.base.json"
     ],
-    "buildCommand": "pnpm --filter realtime build"
+    "buildCommand": "pnpm --filter @guild/realtime build"
   },
   "deploy": {
-    "startCommand": "pnpm --filter realtime start",
+    "startCommand": "pnpm --filter @guild/realtime start",
     "restartPolicyType": "ON_FAILURE"
   }
 }

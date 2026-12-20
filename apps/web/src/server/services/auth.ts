@@ -4,8 +4,8 @@ import {
   type Signup,
   type UserDTO,
   type codes,
-} from "@campus/shared/src/auth";
-import { verify, issue, type Actor } from "@campus/shared/src/session";
+} from "@guild/shared/src/auth";
+import { verify, issue, type Actor } from "@guild/shared/src/session";
 import * as users from "../repositories/users";
 export class Denied extends Error {
   constructor(

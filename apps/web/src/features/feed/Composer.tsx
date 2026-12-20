@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import * as f from "@campus/shared/src/feed";
+import * as f from "@guild/shared/src/feed";
 import { api, message } from "./api";
 const tabs = {
   TEXT: "Text",

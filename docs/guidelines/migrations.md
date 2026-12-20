@@ -1,7 +1,7 @@
 # Migration runbook
 
 Use native PostgreSQL 16. Run `pnpm run setup` once and after pulling changes.
-Keep campushub_dev and campushub_test in separate schemas. Never run dev,
+Keep guild_dev and guild_test in separate databases. Never run dev,
 seed or integration commands with production credentials.
 
 ## Author a change

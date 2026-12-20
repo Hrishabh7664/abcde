@@ -12,13 +12,13 @@
       "/prisma/**",
       "/eslint.config.mjs"
     ],
-    "buildCommand": "pnpm exec prisma generate && pnpm --filter web build"
+    "buildCommand": "pnpm exec prisma generate && pnpm --filter @guild/web build"
   },
   "deploy": {
     "preDeployCommand": [
       "pnpm exec prisma migrate deploy"
     ],
-    "startCommand": "pnpm --filter web start",
+    "startCommand": "pnpm --filter @guild/web start",
     "restartPolicyType": "ON_FAILURE"
   }
 }

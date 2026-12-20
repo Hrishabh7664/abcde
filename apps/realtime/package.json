@@ -1,5 +1,5 @@
 {
-  "name": "realtime",
+  "name": "@guild/realtime",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@campus/shared": "workspace:*",
+    "@guild/shared": "workspace:*",
     "socket.io": "^4",
     "zod": "^3.25"
   }

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
-import { loginSchema, signupSchema } from "@campus/shared/src/auth";
-import { lifetime, type Actor } from "@campus/shared/src/session";
+import { loginSchema, signupSchema } from "@guild/shared/src/auth";
+import { lifetime, type Actor } from "@guild/shared/src/session";
 import * as auth from "./services/auth";
 import { limit } from "./services/limits";
 export const json = (data: unknown, status = 200) =>
@@ -10,6 +10,7 @@ export const json = (data: unknown, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
+const cookieNames = { access: "gu_at", refresh: "gu_rt" } as const;
 type Session = Awaited<ReturnType<typeof auth.authorize>>;
 type Options<T> = {
   auth?: "access" | "refresh";
@@ -70,7 +71,8 @@ export function withRoute<T = undefined>(
         if (origin && origin !== (process.env.WEB_URL ?? req.nextUrl.origin))
           throw new auth.Denied("FORBIDDEN", 403);
       }
-      const token = (name: string) => req.cookies.get(name)?.value ?? "";
+      const token = (name: keyof typeof cookieNames) =>
+        req.cookies.get(cookieNames[name])?.value ?? "";
       if (opts.rateLimit)
         await limit(
           "auth:" +
@@ -121,7 +123,7 @@ export function withRoute<T = undefined>(
 function cookies(pair?: { access: string; refresh: string }) {
   const res = json({ ok: true });
   for (const name of ["access", "refresh"] as const)
-    res.cookies.set(name, pair?.[name] ?? "", {
+    res.cookies.set(cookieNames[name], pair?.[name] ?? "", {
       httpOnly: true,
       secure: true,
       sameSite: "lax",
@@ -147,8 +149,8 @@ export const refresh = withRoute(
 );
 export const logout = withRoute({ rateLimit: 10 }, async (_, req) => {
   await auth.logout(
-    req.cookies.get("access")?.value ?? "",
-    req.cookies.get("refresh")?.value ?? "",
+    req.cookies.get("gu_at")?.value ?? "",
+    req.cookies.get("gu_rt")?.value ?? "",
   );
   return cookies();
 });

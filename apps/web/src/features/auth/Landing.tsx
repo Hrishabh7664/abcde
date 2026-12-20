@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { branchNames, emailSchemas } from "@campus/shared/src/auth";
+import { branchNames, emailSchemas } from "@guild/shared/src/auth";
 import Brand from "../../components/Brand";
 export default function Landing({ domain }: { domain: string }) {
   const schemas = emailSchemas(domain);
@@ -100,7 +100,7 @@ export default function Landing({ domain }: { domain: string }) {
         <div className="panel w-full">
           <p className="kicker">Student access</p>
           <h2>
-            {!identity ? "Welcome" : signup ? "Join CampusHub" : "Sign in"}
+            {!identity ? "Welcome" : signup ? "Join Guild" : "Sign in"}
           </h2>
           {!identity ? (
             <form

@@ -1,5 +1,5 @@
 import type { Prisma, CommunityKind } from "@prisma/client";
-import { branchNames, type Branch } from "@campus/shared/src/branches";
+import { branchNames, type Branch } from "@guild/shared/src/branches";
 
 export function academicGroups(profile: {
   branch: string;

@@ -1,6 +1,6 @@
-# CampusHub
+# Guild
 
-CampusHub is a private TSDCEM student platform. Phase 1 includes membership,
+Guild is a private TSDCEM student platform. Phase 1 includes membership,
 the themed shell and presence. [Architecture](ARCHITECTURE.md) ·
 [Phase handoff](docs/plans/active/current.md) · [ADR-0015](docs/adr/0015-operations-simplicity.md)
 
@@ -10,7 +10,7 @@ the themed shell and presence. [Architecture](ARCHITECTURE.md) ·
    with the server and command-line tools. Keep port 5432. No Docker or Redis
    is needed through Phase 7.
 2. Copy `.env.example` to `.env.local` if missing. Fill only DATABASE_URL
-   and TEST_DATABASE_URL. Use two schemas in the same development database,
+   and TEST_DATABASE_URL. Create separate guild_dev and guild_test databases,
    with credentials allowed to create their respective schemas. Percent-encode
    passwords. Do not use a production connection.
 3. From the repo root run the commands below. In PowerShell with restricted
@@ -23,7 +23,7 @@ pnpm dev
 
 Use **pnpm run setup**. Bare [pnpm setup](https://pnpm.io/cli/setup) configures
 the package manager itself. The project script installs locked dependencies,
-generates Prisma Client, migrates campushub_dev and campushub_test and runs
+generates Prisma Client, migrates guild_dev and guild_test and runs
 the development seed. It is safe to repeat. Stop the dev processes before
 updating on Windows. Open http://localhost:3000 and use port 4000 for sockets.
 Ctrl+C stops both watchers.
@@ -58,7 +58,7 @@ When neither database URL is configured, the integration tier prints a skip mess
 
 Playwright uses installed Windows Chrome or Playwright Chromium. Install the latter
 with `pnpm exec playwright install chromium` if needed. Browser fixtures persist
-in campushub_test so the browser can use them across requests.
+in guild_test so the browser can use them across requests.
 
 Follow the [migration checklist](docs/guidelines/migrations.md). In GitHub enable
 Dependabot alerts and security updates, require the verify job on main and

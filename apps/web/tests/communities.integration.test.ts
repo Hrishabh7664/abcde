@@ -5,8 +5,8 @@ import { PrismaClient } from "@prisma/client";
 import {
   defaultDomain,
   currentAcademicYearStart,
-} from "@campus/shared/src/auth";
-import { query, createPost } from "@campus/shared/src/feed";
+} from "@guild/shared/src/auth";
+import { query, createPost } from "@guild/shared/src/feed";
 import {
   inTransaction,
   insert,
@@ -44,7 +44,7 @@ function scenario(
     if (
       !url ||
       url !== process.env.DATABASE_URL ||
-      new URL(url).searchParams.get("schema") !== "campushub_test"
+      new URL(url).searchParams.get("schema") !== "guild_test"
     )
       throw Error("Dedicated PostgreSQL required");
     const client = new PrismaClient();

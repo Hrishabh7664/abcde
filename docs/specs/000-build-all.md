@@ -1,4 +1,4 @@
-# CampusHub active build plan
+# Guild active build plan
 
 ## Spec promotion scope
 
@@ -22,7 +22,7 @@ Phase | Specs
 11 | Verify all of the above
 
 ## Product summary (the end state)
-CampusHub is a private, college-only social + gaming hub for TSDCEM students.
+Guild is a private, college-only social + gaming hub for TSDCEM students.
 Only emails matching ALLOWED_EMAIL_DOMAIN can sign up. JWT auth in httpOnly
 cookies (no OTP in this release; AUTH_OTP_ENABLED=false). One app shell whose
 entire look changes per section.
@@ -53,7 +53,7 @@ Section theme moods (one AppShell, data-section attribute, CSS vars):
   tech-club    dark terminal-style read-only space
   leaderboards wall-of-fame feel with three tab styles
 
-Landing screen (exact): CampusHub logo, tagline
+Landing screen (exact): Guild logo, tagline
 "made for the students of tsdcem by the student of tsdcem 😉", email field,
 Continue button, OTP pop-up (presentational; disabled behind AUTH_OTP_ENABLED).
 Mobile: bottom tab bar under 768px. Sign-out top-right on every signed-in screen.
@@ -130,7 +130,7 @@ Build the foundation everything depends on.
 - Rate limit: auth 10/min/IP, everything else default 60/min/user
 
 1d. Landing + AppShell (Spec 001)
-- /login renders CampusHub logo, the exact tagline, email field, Continue
+- /login renders Guild logo, the exact tagline, email field, Continue
   button. OTP pop-up component exists; when AUTH_OTP_ENABLED=false the popup
   is shown but Continue proceeds to password entry (login if email exists,
   signup if new). Never render UGC on this page (S15).

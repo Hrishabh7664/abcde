@@ -1,4 +1,4 @@
-import { reason, identity } from "@campus/shared/src/confessions";
+import { reason, identity } from "@guild/shared/src/confessions";
 import type { Account } from "../repositories/users";
 import { auditedAuthor } from "../repositories/moderation";
 import { Denied } from "../services/auth";

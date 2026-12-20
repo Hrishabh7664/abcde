@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { io } from "socket.io-client";
-import { issue } from "@campus/shared/src/session";
+import { issue } from "@guild/shared/src/session";
 import { createPresence } from "./server";
 it(
   "requires a current session, joins a private user room and rechecks presence",
@@ -29,7 +29,7 @@ it(
     const good = io(url, {
       autoConnect: false,
       reconnection: false,
-      extraHeaders: { cookie: "access=" + access },
+      extraHeaders: { cookie: "gu_at=" + access },
     });
     t.after(async () => {
       bad.close();
