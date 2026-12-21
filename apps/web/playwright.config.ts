@@ -22,6 +22,7 @@ export default defineConfig({
       NEXT_TELEMETRY_DISABLED: "1",
       PORT: "3217",
       REALTIME_PORT: "4217",
+      REALTIME_URL: "http://localhost:4217",
       REALTIME_PUBLIC_URL: "http://localhost:4217",
       CAMPUS_E2E: "true",
       // The isolated test server simulates a proxy so separate students have independent quotas.

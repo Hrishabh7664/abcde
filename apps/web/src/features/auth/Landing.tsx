@@ -19,6 +19,7 @@ export default function Landing({ domain }: { domain: string }) {
   const [selectedBranch, setSelectedBranch] = useState<Branch>();
   const [selectedYear, setSelectedYear] = useState<number>();
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const popup = useRef<HTMLDialogElement>(null);
   const {
@@ -209,15 +210,49 @@ export default function Landing({ domain }: { domain: string }) {
                   </label>
                 </>
               )}
-              <label>
+              <label className="password-field">
                 Password
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  required
-                  maxLength={256}
-                />
+                <span className="password-control">
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    required
+                    maxLength={256}
+                  />
+                  <button
+                    className="password-toggle"
+                    type="button"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    onClick={() => setShowPassword((shown) => !shown)}
+                  >
+                    <svg aria-hidden viewBox="0 0 24 24" width="20" height="20">
+                      <path
+                        d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                      {!showPassword && (
+                        <path
+                          d="m4 4 16 16"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        />
+                      )}
+                    </svg>
+                  </button>
+                </span>
               </label>
               {error && <p role="alert">{error}</p>}
               <button className="primary" disabled={busy}>

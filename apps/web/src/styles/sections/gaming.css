@@ -25,9 +25,18 @@
   color: var(--accent);
 }
 .gaming-actions,
+.lobby-stats,
 .member-row,
 .room-row {
   flex-wrap: wrap;
+}
+.lobby-stats {
+  gap: 12px;
+}
+.lobby-stats > span {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 12px;
 }
 .room-row > div {
   flex: 1;

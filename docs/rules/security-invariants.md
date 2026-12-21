@@ -54,6 +54,7 @@ Test: `tests/integration/S6.test.ts` — Race duplicate inserts and count one ro
 ## S7 — Accept results only from realtime at a service-token internal endpoint.
 Enforced: Internal route authentication.  
 Test: `apps/web/tests/gaming.integration.test.ts` — Reject missing and wrong service tokens, reject invalid and duplicate completion, and verify persisted participants and stats. `apps/web/tests/browser/gaming.spec.ts` exercises server-authoritative play. Competition advancement and forged submissions are exercised in `apps/web/tests/competition.integration.test.ts` and `apps/web/tests/browser/competition.spec.ts`.
+The realtime presence endpoint also requires the service token and counts authenticated sockets only; `apps/realtime/src/server.test.ts` verifies denial and the authenticated count.
 
 ## S8 — Require MAINTAINER for each Tech Club mutation.
 Enforced: Server service guard.  

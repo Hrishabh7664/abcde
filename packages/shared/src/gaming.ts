@@ -13,7 +13,7 @@ export const createRoom = z
   .object({
     gameKey,
     visibility: z.enum(["PUBLIC", "PRIVATE"]),
-    capacity: z.number().int().min(2).max(8),
+    capacity: z.number().int().min(0).max(40),
     settings: z.object({}).strict().optional(),
   })
   .strict();
@@ -134,6 +134,20 @@ export const presence = z.array(
     roomId: id.optional(),
   }),
 );
+const lobbyGameStats = z.object({
+  playing: z.number().int().nonnegative(),
+  rooms: z.number().int().nonnegative(),
+});
+export const lobbyStats = z.object({
+  onlineUsers: z.number().int().nonnegative().nullable(),
+  games: z.object({
+    chess: lobbyGameStats,
+    "2d_tanks": lobbyGameStats,
+    slither: lobbyGameStats,
+    paperio: lobbyGameStats,
+    minimilitia: lobbyGameStats,
+  }),
+});
 export const complete = z
   .object({
     matchId: id,

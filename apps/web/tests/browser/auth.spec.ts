@@ -49,6 +49,15 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   expect(requests).toEqual([]);
   await page.getByText("Continue to password").click();
   await page.getByText("New here?", { exact: false }).click();
+  const signupPassword = page.getByLabel("Password", { exact: true });
+  await expect(signupPassword).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(signupPassword).toHaveAttribute("type", "text");
+  await expect(
+    page.getByRole("button", { name: "Hide password" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(signupPassword).toHaveAttribute("type", "password");
   await page.getByLabel("Full name").fill(profile.fullName);
   await page.getByLabel("Division").fill("A");
   await expect(page.getByLabel("Branch")).toHaveValue("it");
@@ -67,12 +76,24 @@ test("email format, login, theme routes, mobile tabs and sign-out", async ({
   await expect(page.getByLabel("Admission year")).toHaveValue(
     String(admissionYear),
   );
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  const loginPassword = page.getByLabel("Password", { exact: true });
+  await expect(loginPassword).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(loginPassword).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(loginPassword).toHaveAttribute("type", "password");
+  await loginPassword.fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible({
     timeout: 30000,
   });
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  const loginField = page.getByLabel("Password", { exact: true });
+  await expect(loginField).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(loginField).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(loginField).toHaveAttribute("type", "password");
+  await loginField.fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/feed$/, { timeout: 30000 });
   const access = (await page.context().cookies()).find(

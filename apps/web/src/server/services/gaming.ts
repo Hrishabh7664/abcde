@@ -5,11 +5,16 @@ import { listAcceptedFriends } from "./friends";
 import { Denied } from "./auth";
 import { onCompetitionMatchComplete } from "./competition";
 import { terminalWork } from "../repositories/competition";
+import * as lobbyStatsRepo from "../repositories/lobbyStats";
+import { getOnlineUsers } from "../internal/realtime";
 function missing(): never {
   throw new Denied("NOT_FOUND", 404);
 }
-function invalid(message: string): never {
-  throw new Denied("VALIDATION", 400, message);
+function invalid(
+  message: string,
+  fieldErrors?: Record<string, string[]>,
+): never {
+  throw new Denied("VALIDATION", 400, message, fieldErrors);
 }
 function forbidden(): never {
   throw new Denied("FORBIDDEN", 403);
@@ -28,15 +33,19 @@ function created(row: s.Room) {
     code: row.code,
   });
 }
-async function gameFor(input: s.CreateRoom) {
+async function gameFor(input: s.CreateRoom, allowUnavailable = false) {
   const g = await repo.game(input.gameKey);
-  if (!g?.available || g.key !== "chess") invalid("Game is not available yet");
+  if (!g) invalid("Game is not available yet");
+  if (!allowUnavailable && (!g.available || g.key !== "chess"))
+    invalid("Game is not available yet");
   if (input.capacity < g.minPlayers || input.capacity > g.maxPlayers)
-    invalid("Invalid room capacity");
+    invalid("Invalid room capacity", {
+      capacity: [`Choose a capacity from ${g.minPlayers} to ${g.maxPlayers}.`],
+    });
   return g;
 }
 export async function create(user: Account, input: s.CreateRoom) {
-  const g = await gameFor(input);
+  const g = await gameFor(input, true);
   return atomic(async () =>
     created(
       view(await repo.create(user.collegeId, user.id, g.id, input), user.id),
@@ -203,6 +212,19 @@ export async function presence(user: Account) {
   return s.presence.parse(
     await repo.playing(user.collegeId, await listAcceptedFriends(user.id)),
   );
+}
+export async function lobbyStats(user: Account) {
+  const [onlineUsers, counts] = await Promise.all([
+    getOnlineUsers(),
+    lobbyStatsRepo.counts(user.collegeId),
+  ]);
+  const games = Object.fromEntries(
+    s.gameKey.options.map((key) => [
+      key,
+      counts[key] ?? { playing: 0, rooms: 0 },
+    ]),
+  );
+  return s.lobbyStats.parse({ onlineUsers, games });
 }
 export async function complete(input: s.Complete) {
   const result = await repo.complete(input);

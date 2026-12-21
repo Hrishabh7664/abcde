@@ -55,6 +55,9 @@ export const leaderboard = withRoute({ auth }, async (_, req, session) =>
 export const presence = withRoute({ auth }, async (_, req, session) =>
   json(await service.presence(session.user)),
 );
+export const lobbyStats = withRoute({ auth }, async (_, req, session) =>
+  json(await service.lobbyStats(session.user)),
+);
 const internal = true;
 export const socketCreate = withRoute(
   { internal, auth, schema: s.createRoom },

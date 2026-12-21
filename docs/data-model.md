@@ -65,7 +65,7 @@ TechClubPost(id, collegeId, authorId, title, body, createdAt, deletedAt?). Colle
 - Gaming board derives from GameStat wins. Community scoring excludes anonymous and deleted content.
 
 ## Phase 8a-S1 Gaming
-- Game(id, key unique, name, minPlayers, maxPlayers, modes, available, comingSoon). Seed five games; chess alone is available.
+- Game(id, key unique, name, minPlayers, maxPlayers, modes, available, comingSoon). Seed five games; chess alone is available. Seeded capacities: chess 2, 2D Tanks 10, Slither 40, Paper.io 40 and Mini Militia 0. The API permits capacity-valid waiting rooms for future games; joining and starting them stays unavailable until their engine phase.
 - GameRoom(id, collegeId, gameId, hostId, code?, visibility, capacity, status, settings, createdAt). Index by college/game/status/visibility/time; unique active private code.
 - RoomMember(roomId,userId,team?,ready,joinedAt,leftAt?) uses a composite PK. Active membership has null leftAt.
 - Match(id,roomId,gameId,competitionId?,status,winnerUserId?,winnerTeam?,startedAt,endedAt?,reason?). One active match per room. MatchParticipant(matchId,userId,team?,score,result?,stats) has composite PK. Pending results are null.

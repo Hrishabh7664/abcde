@@ -1,3 +1,17 @@
+# Phase 8a-S3A lobby stats and access polish
+
+## Done
+Lobby stats polling, realtime presence endpoint, capacity validation and seed values, password visibility toggles, tests and documentation are implemented. Unit/integration, typecheck, lint, invariant, smoke and build gates pass. All 17 browser tests reported success, though the local Playwright process stayed open during teardown and was interrupted after assertions completed.
+
+## Next
+Phase 8a-S3B 2D Tanks engine.
+
+## Blockers
+None. Capacity-valid future-game rooms can be created; joining and starting remain disabled until each game engine is available.
+
+## New facts
+Game is a seed table and has no migration. `pnpm seed` updates guild_dev; `pnpm test:e2e` runs `prisma/browser.ts` to update guild_test game seeds. 40-player Slither and Paper.io need spatial hashing before 8b. The internal presence read adds a web-to-realtime service-token request per ADR-0027.
+
 # Phase 8a-S2 competition
 
 ## Done

@@ -115,6 +115,20 @@ select {
   width: 100%;
   color: var(--text);
 }
+.password-control {
+  display: block;
+  position: relative;
+}
+.password-control input {
+  padding-right: 54px;
+}
+.password-control .password-toggle {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 10px;
+  line-height: 1;
+}
 small {
   color: var(--text-muted);
   font-weight: 400;

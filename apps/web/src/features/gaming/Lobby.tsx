@@ -28,6 +28,8 @@ export default function Lobby({
     [history, setHistory] = useState<z.infer<typeof s.history>>(),
     [friends, setFriends] = useState<z.infer<typeof s.presence>>(),
     [board, setBoard] = useState<z.infer<typeof snapshot>>();
+  const [stats, setStats] = useState<z.infer<typeof s.lobbyStats>>(),
+    [statsFailed, setStatsFailed] = useState(false);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [loading, load] = useState(true),
@@ -81,6 +83,26 @@ export default function Lobby({
       active = false;
     };
   }, [revision]);
+  useEffect(() => {
+    let active = true;
+    async function refreshStats() {
+      try {
+        const next = await api(s.lobbyStats, "lobby-stats");
+        if (active) {
+          setStats(next);
+          setStatsFailed(false);
+        }
+      } catch {
+        if (active) setStatsFailed(true);
+      }
+    }
+    void refreshStats();
+    const timer = setInterval(() => void refreshStats(), 10000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
   function navigate(result: { roomId: string; gameKey: string }) {
     router.push("/gaming/" + result.gameKey + "/" + result.roomId);
   }
@@ -142,6 +164,27 @@ export default function Lobby({
           Quick Match
         </button>
       </div>
+      <div className="line lobby-stats" aria-label="Gaming activity">
+        <span title={statsFailed ? "Stats unavailable" : undefined}>
+          <span aria-hidden>●</span> {stats?.onlineUsers ?? "—"} online
+        </span>
+        <span title={statsFailed ? "Stats unavailable" : undefined}>
+          {stats
+            ? Object.values(stats.games).reduce(
+                (sum, item) => sum + item.playing,
+                0,
+              )
+            : "—"}{" "}
+          playing ·{" "}
+          {stats
+            ? Object.values(stats.games).reduce(
+                (sum, item) => sum + item.rooms,
+                0,
+              )
+            : "—"}{" "}
+          rooms
+        </span>
+      </div>
       {error && (
         <p role="alert">
           {error}
@@ -161,6 +204,11 @@ export default function Lobby({
                 <small>
                   {g.minPlayers}–{g.maxPlayers} players · {g.activePlayerCount}{" "}
                   in rooms
+                </small>
+                <small>
+                  {stats
+                    ? `${stats.games[g.key].playing} playing · ${stats.games[g.key].rooms} rooms`
+                    : "—"}
                 </small>
                 <button
                   className="solid"
@@ -186,11 +234,8 @@ export default function Lobby({
               </>
             ) : (
               <>
-                <small>
-                  {g.comingSoon
-                    ? "More games on the way"
-                    : g.minPlayers + "–" + g.maxPlayers + " players"}
-                </small>
+                <small>{g.comingSoon ? "Coming soon" : "Available soon"}</small>
+                <small>—</small>
                 <button
                   disabled
                   title={

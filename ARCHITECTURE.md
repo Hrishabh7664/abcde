@@ -51,6 +51,8 @@ toPublicPost and toPublicComment strip authorId and identifying relations when i
 ## Realtime boundary
 apps/realtime owns sockets, presence, lobby and match state. It calls apps/web
 internal endpoints with a service token. Web persists then broadcasts via realtime.
+Web may read a best-effort authenticated socket count from realtime over the
+service-token internal presence endpoint per [ADR-0027](docs/adr/0027-realtime-presence-polling.md).
 
 ## Gaming
 Pure createState, applyIntent, isTerminal and getResult live in packages/game-engine.

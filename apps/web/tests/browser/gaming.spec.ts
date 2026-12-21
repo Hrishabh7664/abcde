@@ -48,6 +48,12 @@ test("Private chess match persists stats and gaming rank", async ({
     await login(guest, "winner", "192.0.2.102");
     await page.goto("/gaming");
     await guest.goto("/gaming");
+    await expect(page.getByLabel("Gaming activity")).toContainText(
+      /\d+ online/,
+    );
+    await expect(page.locator('[data-game="chess"]')).toContainText(
+      /\d+ playing · \d+ rooms/,
+    );
     await page
       .locator(".gaming-actions")
       .getByRole("button", { name: "Create Room" })
@@ -118,6 +124,19 @@ test("Mini Militia remains disabled", async ({ page }) => {
     card.getByRole("button", { name: "Coming soon" }),
   ).toBeDisabled();
   await expect(page).toHaveURL(/\/gaming$/);
+});
+test("lobby stats poll every ten seconds", async ({ page }) => {
+  await login(page, "stats", "192.0.2.108");
+  let requests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/gaming/lobby-stats")
+      requests++;
+  });
+  await page.goto("/gaming");
+  await expect(page.getByLabel("Gaming activity")).toBeVisible();
+  await expect
+    .poll(() => requests, { timeout: 12000 })
+    .toBeGreaterThanOrEqual(2);
 });
 test("Continuous games stay disabled until their engines ship", async ({
   page,

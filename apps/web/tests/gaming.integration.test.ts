@@ -88,27 +88,119 @@ it("gaming: private admission, readiness, host start and atomic authenticated co
             });
           }
           const context = { params: Promise.resolve({}) };
-          for (const gameKey of [
+          for (const [key, maxPlayers] of [
+            ["chess", 2],
+            ["2d_tanks", 10],
+            ["slither", 40],
+            ["paperio", 40],
+            ["minimilitia", 0],
+          ] as const) {
+            const seeded = await tx.game.findUniqueOrThrow({ where: { key } });
+            assert.equal(seeded.maxPlayers, maxPlayers);
+          }
+          assert.equal(
+            (
+              await routes.lobbyStats(
+                new NextRequest("http://localhost/api/gaming/lobby-stats"),
+                context,
+              )
+            ).status,
+            401,
+          );
+          const statsBefore = await routes.lobbyStats(
+            authenticated(a.token, "lobby-stats"),
+            context,
+          );
+          assert.equal(statsBefore.status, 200);
+          const initialStats = await statsBefore.json();
+          assert.deepEqual(Object.keys(initialStats.games).sort(), [
             "2d_tanks",
-            "slither",
-            "paperio",
+            "chess",
             "minimilitia",
-          ])
-            assert.equal(
-              (
-                await routes.create(
-                  authenticated(a.token, "rooms", { ...input, gameKey }),
-                  context,
-                )
-              ).status,
-              400,
+            "paperio",
+            "slither",
+          ]);
+          assert.ok(
+            initialStats.onlineUsers === null ||
+              typeof initialStats.onlineUsers === "number",
+          );
+          for (const [gameKey, capacity] of [
+            ["chess", 2],
+            ["2d_tanks", 10],
+            ["slither", 40],
+            ["paperio", 40],
+            ["minimilitia", 0],
+          ] as const) {
+            const created = await routes.create(
+              authenticated(a.token, "rooms", {
+                gameKey,
+                visibility: "PUBLIC",
+                capacity,
+              }),
+              context,
             );
+            assert.equal(created.status, 201, gameKey);
+            const futureRoom = await created.json();
+            if (gameKey === "chess") {
+              await tx.gameRoom.update({
+                where: { id: futureRoom.roomId },
+                data: { status: "CLOSED" },
+              });
+            } else {
+              await assert.rejects(
+                service.join(b.user, { roomId: futureRoom.roomId }),
+              );
+              await assert.rejects(service.start(a.user, futureRoom.roomId));
+            }
+          }
+          for (const [gameKey, capacity] of [
+            ["chess", 1],
+            ["chess", 3],
+            ["2d_tanks", 1],
+            ["2d_tanks", 11],
+            ["slither", 1],
+            ["slither", 41],
+            ["paperio", 1],
+            ["paperio", 41],
+            ["minimilitia", 1],
+          ] as const) {
+            const invalidCapacity = await routes.create(
+              authenticated(a.token, "rooms", {
+                gameKey,
+                visibility: "PUBLIC",
+                capacity,
+              }),
+              context,
+            );
+            assert.equal(
+              invalidCapacity.status,
+              400,
+              `${gameKey}: ${capacity}`,
+            );
+            assert.ok(
+              (await invalidCapacity.json()).error.fieldErrors.capacity,
+            );
+          }
           const response = await routes.create(
             authenticated(a.token, "rooms", input),
             context,
           );
           assert.equal(response.status, 201);
           const room = await response.json();
+          const waitingStats = await (
+            await routes.lobbyStats(
+              authenticated(a.token, "lobby-stats"),
+              context,
+            )
+          ).json();
+          assert.equal(
+            waitingStats.games.chess.rooms,
+            initialStats.games.chess.rooms + 1,
+          );
+          assert.equal(
+            waitingStats.games.chess.playing,
+            initialStats.games.chess.playing,
+          );
           const durable = await tx.gameRoom.findUniqueOrThrow({
             where: { id: room.roomId },
             include: { members: true },
@@ -138,6 +230,20 @@ it("gaming: private admission, readiness, host start and atomic authenticated co
           await service.ready(b.user, room.roomId, true);
           await assert.rejects(service.start(b.user, room.roomId));
           const started = await service.start(a.user, room.roomId);
+          const playingStats = await (
+            await routes.lobbyStats(
+              authenticated(a.token, "lobby-stats"),
+              context,
+            )
+          ).json();
+          assert.equal(
+            playingStats.games.chess.rooms,
+            initialStats.games.chess.rooms + 1,
+          );
+          assert.equal(
+            playingStats.games.chess.playing,
+            initialStats.games.chess.playing + 2,
+          );
           const [userAId, userBId] = [a.user.id, b.user.id].sort();
           await tx.friendship.create({ data: { userAId, userBId } });
           assert.deepEqual(await listAcceptedFriends(a.user.id), [b.user.id]);
@@ -212,6 +318,20 @@ it("gaming: private admission, readiness, host start and atomic authenticated co
           assert.equal(match.status, "COMPLETED");
           assert.equal(match.winnerUserId, b.user.id);
           assert.equal(match.room.status, "CLOSED");
+          const closedStats = await (
+            await routes.lobbyStats(
+              authenticated(a.token, "lobby-stats"),
+              context,
+            )
+          ).json();
+          assert.equal(
+            closedStats.games.chess.rooms,
+            initialStats.games.chess.rooms,
+          );
+          assert.equal(
+            closedStats.games.chess.playing,
+            initialStats.games.chess.playing,
+          );
           assert.equal(
             match.participants.find((p) => p.userId === b.user.id)?.result,
             "WIN",
